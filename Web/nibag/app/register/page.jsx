@@ -132,7 +132,7 @@ export default function RegisterPage() {
                 <input type="checkbox" required className="mt-0.5 w-5 h-5 rounded accent-[#0F3D2E]" />
                 <span className="text-sm text-gray-600 leading-snug">
                   J'accepte les conditions générales de vente et la politique de{" "}
-                  <Link href="#" className="underline text-[#0F3D2E] font-medium">
+                  <Link href="confidentialite" className="underline text-[#0F3D2E] font-medium">
                     confidentialité
                   </Link>
                   .
