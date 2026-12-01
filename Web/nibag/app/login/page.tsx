@@ -2,10 +2,39 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AuthSidebar from "../../components/AuthSideBar";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, remember }),
+      });
+      if (!res.ok) {
+        setError((await res.json()).error ?? "Erreur de connexion");
+        return;
+      }
+      router.push("/");
+    } catch {
+      setError("Impossible de joindre le serveur");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="flex min-h-screen bg-white">
@@ -36,7 +65,7 @@ export default function LoginPage() {
             Retrouvez vos listes et vos habituels.
           </p>
 
-          <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email */}
             <div>
               <label htmlFor="email" className="block text-sm font-semibold text-[#0F3D2E] mb-2">
@@ -45,6 +74,9 @@ export default function LoginPage() {
               <input
                 id="email"
                 type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 placeholder="vous@exemple.fr"
                 className="w-full px-4 py-3.5 rounded-xl border border-gray-300 text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E]"
               />
@@ -64,6 +96,9 @@ export default function LoginPage() {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="w-full px-4 py-3.5 pr-28 rounded-xl border border-gray-300 text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E]"
                 />
                 <button
@@ -80,18 +115,22 @@ export default function LoginPage() {
             <label className="flex items-center gap-3 cursor-pointer select-none">
               <input
                 type="checkbox"
-                defaultChecked
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
                 className="w-5 h-5 rounded accent-[#0F3D2E]"
               />
               <span className="text-sm font-medium text-[#0F3D2E]">Rester connecté</span>
             </label>
 
+            {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+
             {/* Bouton principal */}
             <button
               type="submit"
-              className="w-full py-4 bg-[#0F3D2E] hover:bg-[#0F3D2E]/90 text-white font-semibold text-base rounded-full transition cursor-pointer"
+              disabled={loading}
+              className="w-full py-4 bg-[#0F3D2E] hover:bg-[#0F3D2E]/90 disabled:opacity-60 text-white font-semibold text-base rounded-full transition cursor-pointer"
             >
-              Se connecter
+              {loading ? "Connexion..." : "Se connecter"}
             </button>
           </form>
 
@@ -106,6 +145,7 @@ export default function LoginPage() {
           {/* Continuer sans compte */}
           <button
             type="button"
+            onClick={() => router.push("/")}
             className="w-full py-4 border border-[#0F3D2E] text-[#0F3D2E] hover:bg-[#F7F7F2] font-semibold text-base rounded-full transition cursor-pointer"
           >
             Continuer sans compte
