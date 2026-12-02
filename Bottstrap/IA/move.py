@@ -59,7 +59,7 @@ def recommend(user, k, n_neighbors, movie):
 
 def meilleur(valeurs):
     for element in valeurs:
-        return movies.loc[movies['movie_id']==element, "title"]
+        return movies.loc[movies['movie_id']== element, "title"]
 
 
 def oublie(user):
