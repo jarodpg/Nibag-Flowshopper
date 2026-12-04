@@ -2,32 +2,31 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { FaSearch, FaUser } from "react-icons/fa";
 import { titleFont } from "@/lib/categoryColors";
 
 type Props = {
   categories: string[];
   activeCategory: string;
-  onSearch: (q: string) => void;
-  onCategory: (category: string) => void;
-  onHome: () => void;
 };
 
-export default function Header({ categories, activeCategory, onSearch, onCategory, onHome }: Props) {
+export default function Header({ categories, activeCategory }: Props) {
+  const router = useRouter();
   const [q, setQ] = useState("");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearch(q);
+    router.push(`/?${new URLSearchParams({ q })}`);
   };
 
   return (
     <header className="sticky top-0 z-10 bg-white border-b border-[#E4E4DC]">
       <div className="max-w-[1280px] mx-auto px-6 py-3.5 flex items-center gap-5 flex-wrap">
-        <button onClick={() => { setQ(""); onHome(); }} className="flex items-center gap-2.5">
+        <Link href="/" onClick={() => setQ("")} className="flex items-center gap-2.5">
           <Image src="/NigbagLogoVert.png" alt="Logo NIBAG" width={44} height={44} className="rounded-xl" priority />
           <span className={`${titleFont} text-[30px] tracking-tight text-[#0F3D2E]`}>nibag</span>
-        </button>
+        </Link>
 
         <form onSubmit={submit} className="flex flex-1 min-w-60 items-center gap-2 bg-[#F1F2EC] rounded-full py-1 pr-1 pl-4">
           <FaSearch className="text-[#5B655F] shrink-0" />
@@ -53,15 +52,16 @@ export default function Header({ categories, activeCategory, onSearch, onCategor
       {/* Rayons */}
       <nav className="max-w-[1280px] mx-auto px-6 pb-1.5 flex gap-4 overflow-x-auto">
         {categories.map((c) => (
-          <button
+          <Link
             key={c}
-            onClick={() => { setQ(""); onCategory(c); }}
+            href={`/?${new URLSearchParams({ category: c })}`}
+            onClick={() => setQ("")}
             className={`whitespace-nowrap font-semibold text-sm min-h-11 hover:underline ${
               activeCategory === c ? "text-[#0F3D2E] underline" : ""
             }`}
           >
             {c}
-          </button>
+          </Link>
         ))}
       </nav>
     </header>

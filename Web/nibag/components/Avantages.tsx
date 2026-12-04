@@ -1,7 +1,7 @@
 const AVANTAGES = [
   ["Drive gratuit", "Commande prête en 2 h, retrait sans descendre de voiture."],
   ["Livraison à domicile", "Offerte dès 50 €, sinon 4,90 €."],
-  ["Produits frais garantis", "Un produit abîmé ? Remboursé sans discussion."],
+  ["Produits frais garantis", "Un produit abîmé ? Contacter Gabin, remboursé sans discussion."],
 ];
 
 export default function Avantages() {
