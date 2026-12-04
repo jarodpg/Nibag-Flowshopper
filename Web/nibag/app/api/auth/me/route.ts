@@ -8,13 +8,13 @@ export async function GET() {
   if (!session) return NextResponse.json({ user: null }, { status: 401 });
 
   const { rows } = await db.query(
-    "SELECT user_id, email, first_name, last_name FROM flowshopper_users WHERE user_id = $1",
+    "SELECT user_id, email, first_name, last_name, declared_diets, declared_allergens, favorite_categories FROM flowshopper_users WHERE user_id = $1",
     [session.userId],
   );
   const user = rows[0];
   if (!user) return NextResponse.json({ user: null }, { status: 401 });
 
   return NextResponse.json({
-    user: { id: user.user_id, email: user.email, firstName: user.first_name, lastName: user.last_name },
+    user: { id: user.user_id, email: user.email, firstName: user.first_name, lastName: user.last_name, declaredDiets: user.declared_diets, declaredAllergens: user.declared_allergens, favoriteCategories: user.favorite_categories },
   });
 }
