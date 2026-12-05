@@ -1,4 +1,4 @@
-# Flowshopper — Recommandation « Produits similaires » (« Vous aimerez aussi… » et « Remplacer par… »)
+# Flowshopper - Recommandation « Produits similaires » (« Vous aimerez aussi… » et « Remplacer par… »)
 
 Ce notebook trouve, pour un produit donné, les produits qui lui **ressemblent le plus**. Ils servent à deux endroits du magasin :
 
