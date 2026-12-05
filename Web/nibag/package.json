@@ -9,6 +9,13 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "@ant-design/v5-patch-for-react-19": "^1.0.3",
+    "@refinedev/antd": "^6.0.3",
+    "@refinedev/core": "^5.0.12",
+    "@refinedev/nextjs-router": "^7.0.5",
+    "@refinedev/simple-rest": "^6.0.1",
+    "antd": "^5.29.3",
     "bcryptjs": "^3.0.3",
     "jose": "^6.2.19",
     "next": "16.4.6",

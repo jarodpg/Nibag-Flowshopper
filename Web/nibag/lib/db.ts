@@ -1,4 +1,7 @@
-import { Pool } from "pg";
+import { Pool, types } from "pg";
+
+// Les bigint (prix, stock, quantités, count) arrivent en texte par défaut : on les lit comme des nombres
+types.setTypeParser(types.builtins.INT8, Number);
 
 // Toute les conection passe par ICI
 const globalForDb = globalThis as unknown as { pool?: Pool };
