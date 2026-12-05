@@ -1,20 +1,17 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
+import { getBasket } from "@/lib/basket";
 
-// GET /api/auth/me -> l'utilisateur connecté, ou 401
+// get le panier -> le panier de l'utilisateur connecté
 export async function GET() {
+  // on lit le cookie de session.
+  //    si pas connecté erreur 401
   const session = await getSession();
-  if (!session) return NextResponse.json({ user: null }, { status: 401 });
+  if (!session) {
+    return NextResponse.json({ error: "Non connecté" }, { status: 401 });
+  }
 
-  const { rows } = await db.query(
-    "SELECT user_id, email, first_name, last_name FROM flowshopper_users WHERE user_id = $1",
-    [session.userId],
-  );
-  const user = rows[0];
-  if (!user) return NextResponse.json({ user: null }, { status: 401 });
-
-  return NextResponse.json({
-    user: { id: user.user_id, email: user.email, firstName: user.first_name, lastName: user.last_name },
-  });
+  // on récupère le panier dans lib/basket.ts et on le renvoie en json
+  const basket = await getBasket(session.userId);
+  return NextResponse.json(basket);
 }
