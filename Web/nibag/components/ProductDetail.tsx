@@ -2,6 +2,7 @@ import Link from "next/link";
 import { titleFont } from "@/lib/categoryColors";
 import ProductImage from "./ProductImage";
 import Price from "./Price";
+import AddToCartButton from "./AddToCartButton";
 
 // Toutes les colonnes de flowshopper_catalog
 export type ProductFull = {
@@ -125,6 +126,11 @@ export default function ProductDetail({ product: p, formats, color }: Props) {
               </div>
             </div>
           )}
+
+          {/* bouton ajouter au panier */}
+          <div className="max-w-xs">
+            <AddToCartButton productId={p.id} stock={p.stock} />
+          </div>
 
           <div className="flex gap-2 flex-wrap">
             {nutri && (
