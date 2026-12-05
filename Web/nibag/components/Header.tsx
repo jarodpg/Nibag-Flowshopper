@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaSearch, FaUser } from "react-icons/fa";
 import { titleFont } from "@/lib/categoryColors";
@@ -11,9 +11,23 @@ type Props = {
   activeCategory: string;
 };
 
+// Nom par defau pour les compte lagacy 
+const LEGACY_LABEL = "Compte legacy";
+
+type User = { id: string; firstName: string | null };
+
 export default function Header({ categories, activeCategory }: Props) {
   const router = useRouter();
   const [q, setQ] = useState("");
+  const [user, setUser] = useState<User | null>(null);
+
+  // Utilisateur connecté 
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setUser(data?.user ?? null))
+      .catch(() => setUser(null));
+  }, []);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,12 +55,18 @@ export default function Header({ categories, activeCategory }: Props) {
           </button>
         </form>
 
-        <Link
-          href="/login"
-          className="flex items-center gap-2 rounded-full border-[1.5px] border-[#0F3D2E] text-[#0F3D2E] font-semibold text-[15px] px-5 min-h-11 hover:bg-[#EEF3EF]"
-        >
-          <FaUser /> Se connecter
-        </Link>
+        {user ? (
+          <span className="flex items-center gap-2 text-[#0F3D2E] font-semibold text-[15px] px-2 min-h-11">
+            <FaUser aria-hidden /> {user.firstName || `${LEGACY_LABEL} ${user.id}`}
+          </span>
+        ) : (
+          <Link
+            href="/login"
+            className="flex items-center gap-2 rounded-full border-[1.5px] border-[#0F3D2E] text-[#0F3D2E] font-semibold text-[15px] px-5 min-h-11 hover:bg-[#EEF3EF]"
+          >
+            <FaUser /> Se connecter
+          </Link>
+        )}
       </div>
 
       {/* Rayons */}
