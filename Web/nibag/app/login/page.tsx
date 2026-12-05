@@ -13,6 +13,8 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Patern pour les compte legacy
+  const isVillagerId = /^V-\d+$/i.test(email.trim());
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -69,21 +71,22 @@ export default function LoginPage() {
             {/* Email */}
             <div>
               <label htmlFor="email" className="block text-sm font-semibold text-[#0F3D2E] mb-2">
-                Adresse e-mail
+                Adresse e-mail ou identifiant villageois
               </label>
               <input
                 id="email"
-                type="email"
+                type="text"
+                autoComplete="username"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="vous@exemple.fr"
+                placeholder="vous@exemple.fr ou V-0322"
                 className="w-full px-4 py-3.5 rounded-xl border border-gray-300 text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E]"
               />
             </div>
 
-            {/* Mot de passe */}
-            <div>
+            {/* Mot de passe (pas demandé pour un identifiant villageois) */}
+            <div hidden={isVillagerId}>
               <div className="flex items-center justify-between mb-2">
                 <label htmlFor="password" className="text-sm font-semibold text-[#0F3D2E]">
                   Mot de passe
@@ -96,7 +99,7 @@ export default function LoginPage() {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
-                  required
+                  required={!isVillagerId}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full px-4 py-3.5 pr-28 rounded-xl border border-gray-300 text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E]"
