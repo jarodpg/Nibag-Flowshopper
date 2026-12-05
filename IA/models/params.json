@@ -1,0 +1,5 @@
+{
+    "k": 5,
+    "buy_again": {"fenetre_commandes": 10},
+    "pour_vous": {"alpha": 0.75, "n_neighbors": 50}
+}   
