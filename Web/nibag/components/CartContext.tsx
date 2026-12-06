@@ -41,12 +41,28 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // au chargement du site on récupère le panier
   //    si pas connecté on garde le panier vide
   const refresh = useCallback(() => {
-    fetch("/api/basket").then(async (res) => {
-      if (res.ok) {
-        setCart(await res.json());
-      } } ) ;  },  []  );
+    return fetch("/api/basket").then(async (res) => {
+      if (res.ok) setCart(await res.json());
+      return res.ok;
+    });
+  }, []);
 
-  useEffect(refresh, [refresh]);
+  // puis on ouvre le websocket : quand le panier change dans un autre onglet / appareil,
+  // le serveur envoie refresh et on recharge le panier
+  useEffect(() => {
+    let ws: WebSocket | undefined;
+    //charge le panier et stop si pas co
+    refresh().then((loggedIn) => {
+      if (!loggedIn) return;
+      // ca va lancer le server upgrade donc passer e n  web socket dans server.mjs
+      //
+      ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/basket`);
+      ws.onmessage = () => refresh();
+    });
+
+    // on ferme la connexion quand le composant disparaît
+    return () => ws?.close();
+  }, [refresh]);
 
   // on lit la réponse de l'api
   // ok -> on range le panier à jour dans la cartcontext, et on renvoie null pour avoid lerreur
