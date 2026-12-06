@@ -29,7 +29,8 @@ export default function RegisterPage() {
         setError((await res.json()).error ?? "Erreur lors de l'inscription");
         return;
       }
-      router.push("/");
+      // compte créé : on va sur l'accueil, qui ouvre la pop-up des préférences
+      router.push("/?preferences=1");
     } catch {
       setError("Impossible de joindre le serveur");
     } finally {
