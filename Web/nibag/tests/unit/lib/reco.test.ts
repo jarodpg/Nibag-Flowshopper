@@ -50,3 +50,20 @@ describe("recoStatus", () => {
     expect(await recoStatus()).toBe("injoignable");
   });
 });
+
+describe("eraseVillager", () => {
+  it("demande au système de recommandation d'effacer le villageois", async () => {
+    const { eraseVillager } = await import("@/lib/reco");
+    vi.stubEnv("RECO_API_URL", "");
+    expect(await eraseVillager("V-0001")).toBe(false);
+    vi.stubEnv("RECO_API_URL", "http://ai:8000");
+    const fetchMock = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await eraseVillager("V-0001")).toBe(true);
+    expect(fetchMock).toHaveBeenCalledWith("http://ai:8000/users/V-0001", expect.objectContaining({ method: "DELETE" }));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
+    expect(await eraseVillager("V-0001")).toBe(false);
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("down"); }));
+    expect(await eraseVillager("V-0001")).toBe(false);
+  });
+});

@@ -171,7 +171,7 @@ export default function RegisterPage() {
                 <input type="checkbox" required className="mt-0.5 w-5 h-5 rounded accent-[#0F3D2E]" />
                 <span className="text-sm text-gray-600 leading-snug">
                   J&apos;accepte les conditions générales de vente et la politique de{" "}
-                  <Link href="confidentialite" className="underline text-[#0F3D2E] font-medium">
+                  <Link href="/confidentialite" className="underline text-[#0F3D2E] font-medium">
                     confidentialité
                   </Link>
                   .
@@ -196,7 +196,7 @@ export default function RegisterPage() {
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-200" />
             </div>
-            <span className="relative bg-white px-4 text-sm text-gray-400">ou</span>
+            <span className="relative bg-white px-4 text-sm text-gray-600">ou</span>
           </div>
 
           <p className="text-center text-sm text-gray-500 mt-7">

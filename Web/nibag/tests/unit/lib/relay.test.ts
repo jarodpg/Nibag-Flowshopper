@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { dbMock, result } from "../helpers";
 
 vi.mock("@/lib/db", () => ({ db: dbMock }));
-const { relayEvents } = await import("@/lib/relay");
+const { purgeOldEvents, relayEvents } = await import("@/lib/relay");
 
 const client = { query: vi.fn(), release: vi.fn() };
 const pending = [{ id: 1, type: "reco_shown" }, { id: 2, type: "feature_used" }];
@@ -66,5 +66,13 @@ describe("relayEvents", () => {
     await relayEvents();
     expect(client.query).toHaveBeenLastCalledWith("ROLLBACK");
     expect(client.release).toHaveBeenCalled();
+  });
+});
+
+describe("purgeOldEvents", () => {
+  it("efface les événements plus vieux que la durée de conservation", async () => {
+    dbMock.query.mockResolvedValue(result([]));
+    await purgeOldEvents();
+    expect(dbMock.query).toHaveBeenCalledWith(expect.stringContaining("DELETE FROM events"), ["13 months"]);
   });
 });

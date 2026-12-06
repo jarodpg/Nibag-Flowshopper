@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { FaSearch, FaShoppingCart, FaUser } from "react-icons/fa";
 import { titleFont } from "@/lib/categoryColors";
 import { useCart } from "@/components/CartContext";
+import UserMenu from "@/components/UserMenu";
 
 type Props = {
   categories: string[];
@@ -15,7 +16,7 @@ type Props = {
 // Nom par defau pour les compte lagacy 
 const LEGACY_LABEL = "Compte legacy";
 
-type User = { id: string; firstName: string | null };
+type User = { id: string; firstName: string | null; isAdmin: boolean };
 
 export default function Header({ categories, activeCategory }: Props) {
   const router = useRouter();
@@ -59,9 +60,7 @@ export default function Header({ categories, activeCategory }: Props) {
         </form>
 
         {user ? (
-          <span className="flex items-center gap-2 text-[#0F3D2E] font-semibold text-[15px] px-2 min-h-11">
-            <FaUser aria-hidden /> {user.firstName || `${LEGACY_LABEL} ${user.id}`}
-          </span>
+          <UserMenu label={user.firstName || `${LEGACY_LABEL} ${user.id}`} isStaff={user.isAdmin} />
         ) : (
           <Link
             href="/login"

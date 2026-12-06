@@ -78,6 +78,10 @@ INSERT INTO flowshopper_users (user_id, email, password_hash, first_name, last_n
   ('admin-test', 'admin@nibag.test', '$2b$10$GUPD1gHMJOHpn4MJnprCEe0f4y2j2LwNMrI7mpQ.W9UuVPNnNpPdu', 'Admin', 'Test', 'admin'),
   ('analyste-test', 'analyste@nibag.test', '$2b$10$YgQ.txslwXqPwEy5lHmmp.y2rqrTpN302wrpXCgPPCoRg1zHil89O', 'Analyste', 'Test', 'analyste');
 
+INSERT INTO consents (user_id, personalization, analytics) VALUES
+  ('V-0001', false, false), ('V-0002', false, false), ('V-0322', false, false),
+  ('admin-test', false, false), ('analyste-test', false, false);
+
 INSERT INTO flowshopper_orders VALUES
   ('O-000001', 'V-0001', 1, '2026-01-05', 'FS-0001', 2),
   ('O-000001', 'V-0001', 1, '2026-01-05', 'FS-0080', 1),

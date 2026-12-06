@@ -10,7 +10,7 @@ export default function ConfidentialitePage() {
       {/* En-tête */}
       <header className="bg-[#0F3D2E] text-white py-6 px-8">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <Link href="/register" className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3">
             <Image
               src="/NibagLogoBlanc.png"
               alt="Logo NIBAG"
@@ -24,11 +24,11 @@ export default function ConfidentialitePage() {
           </Link>
 
           <Link
-            href="/register"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-white/90 hover:text-[#F28C28] transition"
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline min-h-11"
           >
-            <FaArrowLeft />
-            Retour à l&apos;inscription
+            <FaArrowLeft aria-hidden />
+            Retour à la boutique
           </Link>
         </div>
       </header>
@@ -52,7 +52,7 @@ export default function ConfidentialitePage() {
             {/* Section 1 */}
             <section className="p-6 rounded-2xl bg-[#F7F7F2]">
               <div className="flex items-center gap-3 mb-3">
-                <FaRobot className="text-[#F28C28] text-xl shrink-0" />
+                <FaRobot aria-hidden className="text-[#F28C28] text-xl shrink-0" />
                 <h2 className="font-[family-name:var(--font-bricolage)] font-extrabold text-xl">
                   1. Utilisation dans nos modèles de recommandation
                 </h2>
@@ -77,7 +77,7 @@ export default function ConfidentialitePage() {
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-700">
                 <li><strong>Données de compte et de commande :</strong> nom, prénom, adresse e-mail, panier et historique d&apos;achats (base légale : exécution du contrat).</li>
-                <li><strong>Préférences déclarées :</strong> allergies, régimes alimentaires et besoins d&apos;accessibilité que vous renseignez explicitement.</li>
+                <li><strong>Préférences déclarées :</strong> allergies, régimes alimentaires et rayons préférés que vous renseignez explicitement.</li>
                 <li><strong>Événements de navigation et statistiques :</strong> produits consultés, clics, ajouts au panier ou refus de suggestions, utilisés pour entraîner les recommandations et mesurer l&apos;ergonomie du site (base légale : votre consentement).</li>
               </ul>
             </section>
@@ -85,7 +85,7 @@ export default function ConfidentialitePage() {
             {/* Section 3 */}
             <section className="p-6 rounded-2xl bg-[#FFF4E8]/70 border border-[#F28C28]/20">
               <div className="flex items-center gap-3 mb-3">
-                <FaLock className="text-[#F28C28] text-xl shrink-0" />
+                <FaLock aria-hidden className="text-[#F28C28] text-xl shrink-0" />
                 <h2 className="font-[family-name:var(--font-bricolage)] font-extrabold text-xl">
                   3. Traitement 100 % local et aucune déduction médicale
                 </h2>
@@ -99,13 +99,14 @@ export default function ConfidentialitePage() {
             {/* Section 4 */}
             <section>
               <div className="flex items-center gap-3 mb-3">
-                <FaUserCheck className="text-[#F28C28] text-xl shrink-0" />
+                <FaUserCheck aria-hidden className="text-[#F28C28] text-xl shrink-0" />
                 <h2 className="font-[family-name:var(--font-bricolage)] font-extrabold text-xl">
                   4. Vos droits (Accès, Retrait et Suppression)
                 </h2>
               </div>
               <p className="text-sm text-gray-700 leading-relaxed">
-                Conformément au RGPD, vous pouvez à tout moment consulter l&apos;ensemble de vos données, retirer votre consentement au suivi ou demander l&apos;effacement complet de votre profil (y compris l&apos;historique utilisé par le système de recommandation) directement depuis votre espace <strong>« Mes données »</strong>. En cas de refus de la personnalisation, vous continuez d&apos;accéder normalement à tout le catalogue ainsi qu&apos;aux produits populaires non personnalisés.
+                Conformément au RGPD, vous pouvez à tout moment consulter l&apos;ensemble de vos données, retirer votre consentement au suivi ou demander l&apos;effacement complet de votre profil (y compris l&apos;historique utilisé par le système de recommandation) directement depuis votre espace{" "}
+                <Link href="/mes-donnees" className="underline font-semibold text-[#0F3D2E]">« Mes données »</Link>. En cas de refus de la personnalisation, vous continuez d&apos;accéder normalement à tout le catalogue ainsi qu&apos;aux produits populaires non personnalisés.
               </p>
             </section>
           </div>
@@ -113,10 +114,10 @@ export default function ConfidentialitePage() {
           {/* Bouton de retour */}
           <div className="mt-10 pt-6 border-t border-gray-200 flex justify-end">
             <Link
-              href="/register"
+              href="/"
               className="px-8 py-3.5 bg-[#0F3D2E] hover:bg-[#0F3D2E]/90 text-white font-semibold text-sm rounded-full transition"
             >
-              J&apos;ai compris, revenir à l&apos;inscription
+              J&apos;ai compris, retour à la boutique
             </Link>
           </div>
         </div>
