@@ -2,6 +2,7 @@ import Link from "next/link";
 import { titleFont } from "@/lib/categoryColors";
 import ProductImage from "./ProductImage";
 import Price from "./Price";
+import AddToCartButton from "./AddToCartButton";
 
 // Toutes les colonnes de flowshopper_catalog
 export type ProductFull = {
@@ -46,6 +47,9 @@ const NUTRI_COLORS: Record<string, string> = {
   D: "#EE8100",
   E: "#E63E11",
 };
+
+// Texte noir sur B, C, D et E s
+const NUTRI_DARK_TEXT = new Set(["B", "C", "D", "E"]);
 
 // Lignes du tableau nutritionnel : [colonne, libellé, unité]
 const NUTRITION: [keyof ProductFull, string, string][] = [
@@ -126,9 +130,14 @@ export default function ProductDetail({ product: p, formats, color }: Props) {
             </div>
           )}
 
+          {/* bouton ajouter au panier */}
+          <div className="max-w-xs">
+            <AddToCartButton productId={p.id} stock={p.stock} />
+          </div>
+
           <div className="flex gap-2 flex-wrap">
             {nutri && (
-              <span style={{ background: NUTRI_COLORS[nutri] ?? "#5B655F" }} className="text-white font-bold text-sm rounded-full px-3 py-1.5">
+              <span style={{ background: NUTRI_COLORS[nutri] ?? "#5B655F" }} className={`${NUTRI_DARK_TEXT.has(nutri) ? "text-black" : "text-white"} font-bold text-sm rounded-full px-3 py-1.5`}>
                 Nutri-Score {nutri}
               </span>
             )}

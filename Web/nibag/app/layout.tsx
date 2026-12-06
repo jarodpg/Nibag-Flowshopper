@@ -1,5 +1,6 @@
 import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
+import { CartProvider } from "@/components/CartContext";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -13,11 +14,15 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+export const metadata = {
+  title: "Nibag",
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${bricolage.variable} ${inter.variable}`}>
       <body className="font-[family-name:var(--font-inter)] antialiased bg-white text-[#0F3D2E]">
-        {children}
+        <CartProvider>{children}</CartProvider>
       </body>
     </html>
   );

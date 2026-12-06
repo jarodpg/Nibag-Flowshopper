@@ -29,7 +29,8 @@ export default function RegisterPage() {
         setError((await res.json()).error ?? "Erreur lors de l'inscription");
         return;
       }
-      router.push("/");
+      // compte créé : on va sur l'accueil, qui ouvre la pop-up des préférences
+      router.push("/?preferences=1");
     } catch {
       setError("Impossible de joindre le serveur");
     } finally {
@@ -169,7 +170,7 @@ export default function RegisterPage() {
               <label className="flex items-start gap-3 cursor-pointer">
                 <input type="checkbox" required className="mt-0.5 w-5 h-5 rounded accent-[#0F3D2E]" />
                 <span className="text-sm text-gray-600 leading-snug">
-                  J'accepte les conditions générales de vente et la politique de{" "}
+                  J&apos;accepte les conditions générales de vente et la politique de{" "}
                   <Link href="confidentialite" className="underline text-[#0F3D2E] font-medium">
                     confidentialité
                   </Link>

@@ -1,0 +1,46 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Le back office est prévu pour l'équipe de Nook, sur ordinateur
+test.skip(({ isMobile }) => isMobile, "back office testé sur ordinateur uniquement");
+
+async function login(page: Page, id: string, password?: string) {
+  await page.goto("/login");
+  await page.getByLabel(/identifiant villageois/).fill(id);
+  if (password) await page.getByLabel("Mot de passe").fill(password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page).toHaveURL("/");
+}
+
+test.describe("Back office", () => {
+  test("refusé sans connexion : retour à l'accueil", async ({ page }) => {
+    await page.goto("/backoffice");
+    await expect(page).toHaveURL("/");
+  });
+
+  test("refusé à un villageois", async ({ page }) => {
+    await login(page, "V-0001");
+    await page.goto("/backoffice");
+    await expect(page).toHaveURL("/");
+  });
+
+  test("un admin voit les statistiques et modifie un stock", async ({ page }) => {
+    await login(page, "admin@nibag.test", "admin1234");
+
+    await page.goto("/backoffice");
+    await expect(page.getByText("Commandes").first()).toBeVisible();
+    await expect(page.getByText(/Alertes : stock inférieur à 10/)).toBeVisible();
+
+    // Modifier le stock de FS-0001, puis remettre la valeur d'origine
+    await page.goto("/backoffice/products/edit/FS-0001");
+    const stock = page.getByLabel("Stock");
+    await expect(stock).not.toHaveValue("");
+    const before = await stock.inputValue();
+    for (const value of ["7", before]) {
+      await stock.fill(value);
+      await page.getByRole("button", { name: /Save|Enregistrer/ }).click();
+      await expect(page).toHaveURL(/\/backoffice\/products$/);
+      await page.goto("/backoffice/products/edit/FS-0001");
+      await expect(stock).toHaveValue(value);
+    }
+  });
+});

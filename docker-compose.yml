@@ -9,8 +9,9 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-    #  - ./db/init.sql.gz:/docker-entrypoint-initdb.d/init.sql.gz:ro
-    #  - ./db/panier.sql:/docker-entrypoint-initdb.d/panier.sql:ro
+      - ./db/init.sql.gz:/docker-entrypoint-initdb.d/1-init.sql.gz:ro
+      - ./db/panier.sql:/docker-entrypoint-initdb.d/2-panier.sql:ro
+      - ./db/paiement.sql:/docker-entrypoint-initdb.d/3-paiement.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}"]
       interval: 5s
@@ -38,6 +39,15 @@ services:
       - ./Data:/app/data:ro
     ports:
       - "8000:8000"
+      
+      
+  stripe:
+    image: stripe/stripe-cli
+    command: listen --events checkout.session.completed --forward-to web:3000/api/webhooks/stripe
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY}
+    depends_on:
+      - web
 
   ai-mock:
     image: stoplight/prism:5
