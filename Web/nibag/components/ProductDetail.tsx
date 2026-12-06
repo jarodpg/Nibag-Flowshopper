@@ -3,6 +3,7 @@ import { titleFont } from "@/lib/categoryColors";
 import ProductImage from "./ProductImage";
 import Price from "./Price";
 import AddToCartButton from "./AddToCartButton";
+import SimilarProducts from "./IA_recommandation/similar_product"
 
 // Toutes les colonnes de flowshopper_catalog
 export type ProductFull = {
@@ -182,6 +183,10 @@ export default function ProductDetail({ product: p, formats, color }: Props) {
             </table>
           </section>
         )}
+      </div>
+
+      <div>
+        <SimilarProducts productId={p.id} />
       </div>
     </div>
   );

@@ -1,0 +1,135 @@
+// Tests unitaires des routes /api/ia/* (branchement du site sur l'API de recommandation)
+// La session, la base et l'API IA sont simulées : on teste uniquement la logique des routes.
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { NextRequest } from "next/server";
+
+vi.mock("@/lib/session", () => ({ getSession: vi.fn() }));
+vi.mock("@/lib/db", () => ({ db: { query: vi.fn() } }));
+
+import { getSession } from "@/lib/session";
+import { db } from "@/lib/db";
+import { GET as buyAgain } from "@/app/api/ia/buy_again/route";
+import { GET as forYou } from "@/app/api/ia/recommended_fy/route";
+import { GET as trending } from "@/app/api/ia/trending_usual/route";
+import { GET as coldStart } from "@/app/api/ia/cold_start/route";
+import { GET as similar } from "@/app/api/ia/similar_product/route";
+
+const REPONSE_IA = { items: [{ product_id: "FS-0001", reason: "Dans 8 de vos 10 dernières commandes" }] };
+
+// l'API IA répond correctement
+function iaRepond(body: unknown) {
+  global.fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => body, text: async () => JSON.stringify(body) });
+}
+// l'API IA renvoie une erreur (ex. 404 : pas d'historique)
+function iaErreur() {
+  global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}), text: async () => "" });
+}
+// l'API IA ne répond pas du tout
+function iaInjoignable() {
+  global.fetch = vi.fn().mockRejectedValue(new Error("ECONNREFUSED"));
+}
+
+beforeEach(() => {
+  vi.mocked(getSession).mockResolvedValue({ userId: "V-0322" } as never);
+  vi.mocked(db.query).mockResolvedValue({ rows: [] } as never);   // villageois sans préférence ni commande
+});
+
+// les routes personnalisées, qui demandent un villageois connecté
+const routesConnectees = [
+  ["buy_again", () => buyAgain()],
+  ["recommended_fy", () => forYou()],
+  ["cold_start", () => coldStart()],
+] as const;
+
+describe.each(routesConnectees)("route %s", (_nom, appeler) => {
+  it("renvoie les recommandations de l'IA", async () => {
+    iaRepond(REPONSE_IA);
+    const res = await appeler();
+    expect(await res.json()).toEqual(REPONSE_IA);
+  });
+
+  it("renvoie une liste vide si le villageois n'est pas connecté", async () => {
+    vi.mocked(getSession).mockResolvedValue(null as never);
+    iaRepond(REPONSE_IA);
+    const res = await appeler();
+    expect(await res.json()).toEqual({ items: [] });
+  });
+
+  it("renvoie une liste vide si l'IA répond une erreur", async () => {
+    iaErreur();
+    const res = await appeler();
+    expect(await res.json()).toEqual({ items: [] });
+  });
+
+  it("le site continue de fonctionner si l'IA est injoignable", async () => {
+    iaInjoignable();
+    const res = await appeler();
+    expect(await res.json()).toEqual({ items: [] });
+  });
+});
+
+describe("route buy_again : allergies", () => {
+  it("transmet les allergies déclarées à l'IA", async () => {
+    vi.mocked(db.query).mockResolvedValue({ rows: [{ declared_allergens: "gluten" }] } as never);
+    iaRepond(REPONSE_IA);
+    await buyAgain();
+    const url = vi.mocked(global.fetch).mock.calls[0][0] as string;
+    expect(url).toContain("V-0322");
+    expect(url).toContain("allergens=gluten");
+  });
+});
+
+describe("route cold_start", () => {
+  it("n'appelle pas l'IA pour un villageois qui a déjà commandé", async () => {
+    vi.mocked(db.query).mockResolvedValue({ rows: [{ "?column?": 1 }] } as never);   // une commande trouvée
+    iaRepond(REPONSE_IA);
+    const res = await coldStart();
+    expect(await res.json()).toEqual({ items: [] });
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("route trending_usual", () => {
+  it("renvoie les habituels et les populaires de l'IA", async () => {
+    const body = { usuals: REPONSE_IA.items, popular: REPONSE_IA.items };
+    iaRepond(body);
+    const res = await trending();
+    expect(await res.json()).toEqual(body);
+  });
+
+  it("renvoie une réponse vide si l'IA est injoignable", async () => {
+    iaInjoignable();
+    const res = await trending();
+    const data = await res.json();
+    expect(data.items ?? data.usuals ?? []).toEqual([]);
+  });
+});
+
+describe("route similar_product", () => {
+  const requete = (query: string) => new NextRequest(`http://localhost/api/ia/similar_product${query}`);
+
+  it("renvoie les produits similaires de l'IA", async () => {
+    iaRepond(REPONSE_IA);
+    const res = await similar(requete("?product_id=FS-0001"));
+    expect(await res.json()).toEqual(REPONSE_IA);
+  });
+
+  it("marche aussi pour un visiteur non connecté", async () => {
+    vi.mocked(getSession).mockResolvedValue(null as never);
+    iaRepond(REPONSE_IA);
+    const res = await similar(requete("?product_id=FS-0001"));
+    expect(await res.json()).toEqual(REPONSE_IA);
+  });
+
+  it("renvoie une liste vide sans product_id", async () => {
+    iaRepond(REPONSE_IA);
+    const res = await similar(requete(""));
+    expect(await res.json()).toEqual({ items: [] });
+  });
+
+  it("le site continue de fonctionner si l'IA est injoignable", async () => {
+    iaInjoignable();
+    const res = await similar(requete("?product_id=FS-0001"));
+    expect(await res.json()).toEqual({ items: [] });
+  });
+});

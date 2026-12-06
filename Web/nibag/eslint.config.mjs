@@ -17,6 +17,21 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**",
   ]),
+  // Exceptions : pages et routes longues ou avec beaucoup de cas à traiter
+  {
+    files: [
+      "app/**/page.tsx",
+      "app/**/page.jsx",
+      "components/ProductDetail.tsx",
+      "app/api/auth/login/route.ts",
+      "app/api/bo/products/*/route.ts",
+      "app/api/ia/cold_start/route.ts",
+    ],
+    rules: {
+      "max-lines-per-function": "off",
+      complexity: "off",
+    },
+  },
 ]);
 
 export default eslintConfig;
