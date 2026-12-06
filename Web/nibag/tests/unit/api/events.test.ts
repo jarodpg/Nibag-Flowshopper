@@ -4,6 +4,13 @@ import { contractError, requiredConsent } from "@/lib/events";
 
 vi.mock("@/lib/db", () => ({ db: dbMock }));
 vi.mock("@/lib/session", () => sessionMock);
+const relayMock = { relayEvents: vi.fn() };
+vi.mock("@/lib/relay", () => relayMock);
+vi.mock("@/lib/reco", () => ({ recoStatus: async () => "disponible" }));
+vi.mock("next/server", async (original) => ({
+  ...(await original<typeof import("next/server")>()),
+  after: (task: () => unknown) => task(),
+}));
 
 const collect = (await import("@/app/api/events/route")).POST;
 const flow = (await import("@/app/api/bo/events/route")).GET;
@@ -52,6 +59,7 @@ describe("POST /api/events", () => {
     dbMock.query.mockResolvedValueOnce(result([]));
     expect(await (await collect(batch([shown, used]))).json()).toEqual({ stored: 0, skipped: 2 });
     expect(dbMock.query).toHaveBeenCalledTimes(1);
+    expect(relayMock.relayEvents).not.toHaveBeenCalled();
   });
 
   it("sépare personnalisation et analytique", async () => {
@@ -59,6 +67,7 @@ describe("POST /api/events", () => {
     dbMock.query.mockResolvedValueOnce(result([{ personalization: false, analytics: true }]));
     expect(await (await collect(batch([shown, used]))).json()).toEqual({ stored: 1, skipped: 1 });
     expect(inserted()).toEqual([{ type: "feature_used", feature: "search", product_id: null, status: "pending", error: null }]);
+    expect(relayMock.relayEvents).toHaveBeenCalled();
   });
 
   it("garde les événements hors contrat comme rejetés, avec leur raison, et marque les sessions simulées", async () => {
@@ -97,6 +106,7 @@ describe("back office : flux et usage", () => {
       .mockResolvedValueOnce(result([{ feature: "search", uses: 0, villagers: 0 }]));
     const res = await usage(request("/x?real=true"));
     expect(await res.json()).toEqual({
+      service: "disponible",
       flow: [{ status: "sent", count: 4 }],
       reco: [{ feature: "similar", shown: 3, clicked: 1, added: 1, dismissed: 0 }],
       store: [{ feature: "search", uses: 0, villagers: 0 }],

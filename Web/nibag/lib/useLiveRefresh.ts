@@ -7,13 +7,18 @@ export function useLiveRefresh(refetch: () => unknown) {
   useEffect(() => {
     let ws: WebSocket | undefined;
     let timer: ReturnType<typeof setTimeout>;
+    let pending: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
 
     function connect() {
       ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/bo`);
       ws.onmessage = () => {
-        refetch();
-        setMessage(`Données mises à jour à ${new Date().toLocaleTimeString("fr-FR")}`);
+        if (pending) return;
+        pending = setTimeout(() => {
+          pending = undefined;
+          refetch();
+          setMessage(`Données mises à jour à ${new Date().toLocaleTimeString("fr-FR")}`);
+        }, 2000);
       };
       ws.onclose = () => {
         if (!stopped) timer = setTimeout(connect, 3000);
@@ -24,6 +29,7 @@ export function useLiveRefresh(refetch: () => unknown) {
     return () => {
       stopped = true;
       clearTimeout(timer);
+      clearTimeout(pending);
       ws?.close();
     };
   }, [refetch]);

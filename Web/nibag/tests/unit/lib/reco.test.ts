@@ -35,3 +35,18 @@ describe("notifyOutOfStock", () => {
     await expect(notifyOutOfStock(["FS-0001"])).resolves.toBeUndefined();
   });
 });
+
+describe("recoStatus", () => {
+  it("indique si le service répond", async () => {
+    const { recoStatus } = await import("@/lib/reco");
+    vi.stubEnv("RECO_API_URL", "");
+    expect(await recoStatus()).toBe("non configuré");
+    vi.stubEnv("RECO_API_URL", "http://ai:8000");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}")));
+    expect(await recoStatus()).toBe("disponible");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
+    expect(await recoStatus()).toBe("erreur HTTP 500");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("down"); }));
+    expect(await recoStatus()).toBe("injoignable");
+  });
+});

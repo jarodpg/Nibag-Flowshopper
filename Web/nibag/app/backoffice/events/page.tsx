@@ -1,7 +1,9 @@
 "use client";
 
+import { useCallback } from "react";
 import { List, useTable } from "@refinedev/antd";
-import { Select, Space, Switch, Table, Tag } from "antd";
+import { useCustom } from "@refinedev/core";
+import { Card, Col, Row, Select, Space, Statistic, Switch, Table, Tag } from "antd";
 import { useLiveRefresh } from "@/lib/useLiveRefresh";
 
 const STATUS = {
@@ -12,16 +14,47 @@ const STATUS = {
 } as const;
 
 type Event = { id: number; status: keyof typeof STATUS; simulated: boolean };
+type Summary = { service: string; flow: { status: keyof typeof STATUS; count: number }[] };
 
 export default function DataFlowPage() {
   const { tableProps, tableQuery, filters, setFilters } = useTable<Event>({ resource: "events", syncWithLocation: false });
-  const live = useLiveRefresh(tableQuery.refetch);
+  const real = filters.some((f) => "field" in f && f.field === "real" && f.value === true);
+  const { query: summaryQuery, result: summary } = useCustom<Summary>({
+    url: "/api/bo/usage",
+    method: "get",
+    config: { query: { real } },
+  });
+  const { refetch: refetchTable } = tableQuery;
+  const { refetch: refetchSummary } = summaryQuery;
+  const refresh = useCallback(() => {
+    refetchTable();
+    refetchSummary();
+  }, [refetchTable, refetchSummary]);
+  const live = useLiveRefresh(refresh);
+  const count = (status: keyof typeof STATUS) => summary.data?.flow.find((f) => f.status === status)?.count ?? 0;
   const value = (field: string) => filters.find((f) => "field" in f && f.field === field)?.value;
   const setFilter = (field: string, v: unknown) => setFilters([{ field, operator: "eq", value: v }]);
 
   return (
     <List title="Flux de données vers le système de recommandation">
       <div role="status" aria-live="polite">{live}</div>
+      <Row gutter={16} style={{ marginBottom: 16 }}>
+        <Col xs={24} md={8}>
+          <Card>
+            <Statistic
+              title="Service de recommandation"
+              value={summary.data?.service ?? "…"}
+              valueStyle={{ color: summary.data?.service === "disponible" ? "#2B571C" : "#861B28" }}
+            />
+          </Card>
+        </Col>
+        {(Object.keys(STATUS) as (keyof typeof STATUS)[]).map((status) => (
+          <Col xs={12} md={4} key={status}>
+            <Card><Statistic title={STATUS[status].label} value={count(status)} /></Card>
+          </Col>
+        ))}
+      </Row>
+
       <Space style={{ marginBottom: 16 }} wrap>
         <Select
           aria-label="Filtrer par statut"
