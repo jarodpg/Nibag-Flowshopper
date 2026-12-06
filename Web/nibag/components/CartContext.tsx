@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 // un article du panier
@@ -25,6 +25,7 @@ type CartContextType = {
   add: (productId: string, quantity?: number) => Promise<string | null>;
   setQty: (productId: string, quantity: number) => Promise<string | null>;
   remove: (productId: string) => Promise<string | null>;
+  refresh: () => void;
 };
 
 // panier vide au démarrage ou si pas connecté
@@ -39,11 +40,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // au chargement du site on récupère le panier
   //    si pas connecté on garde le panier vide
-  useEffect(() => {
+  const refresh = useCallback(() => {
     fetch("/api/basket").then(async (res) => {
       if (res.ok) {
         setCart(await res.json());
       } } ) ;  },  []  );
+
+  useEffect(refresh, [refresh]);
 
   // on lit la réponse de l'api
   // ok -> on range le panier à jour dans la cartcontext, et on renvoie null pour avoid lerreur
@@ -92,7 +95,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   // on met le panier et les fonctions dans la boîte
   return (
-    <CartContext.Provider value={{ cart, add, setQty, remove }}>
+    <CartContext.Provider value={{ cart, add, setQty, remove, refresh }}>
       {children}
     </CartContext.Provider>
   );

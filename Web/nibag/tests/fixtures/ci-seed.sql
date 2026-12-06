@@ -27,6 +27,11 @@ CREATE TABLE cart_items (
   PRIMARY KEY (user_id, product_id)
 );
 
+CREATE TABLE IF NOT EXISTS public.stripe_events (
+    event_id     text        PRIMARY KEY,
+    processed_at timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE TABLE flowshopper_orders (
   order_id text, user_id text, order_number bigint, order_date date, product_id text, quantity bigint
 );

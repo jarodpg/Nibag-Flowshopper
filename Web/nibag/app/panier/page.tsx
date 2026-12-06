@@ -18,8 +18,7 @@ export default function PanierPage() {
   const [categories, setCategories] = useState<string[]>([]);
   // message d'erreur 
   const [error, setError] = useState("");
-  // true quand le paiement est fait bon la cest pas encore avec stripes
-  const [paid, setPaid] = useState(false);
+  const [paying, setPaying] = useState(false);
 
   // au chargement on récupère les rayons pour le Header
   useEffect(() => {
@@ -49,13 +48,17 @@ export default function PanierPage() {
     setError(result || "");
   }
 
-  // PAIEMENT FICTIF : on vide juste le panier et on affiche un message.
-  // -> à remplacer par Stripe
   async function pay() {
-    for (const item of cart.items) {
-      await remove(item.id);
+    setPaying(true);
+    setError("");
+    const res = await fetch("/api/checkout", { method: "POST" });
+    const data = await res.json();
+    if (res.ok) {
+      window.location.assign(data.url);
+      return;
     }
-    setPaid(true);
+    setError(data.error);
+    setPaying(false);
   }
 
   return (
@@ -65,20 +68,13 @@ export default function PanierPage() {
       <main className="flex-1 w-full max-w-[1280px] mx-auto px-6 pt-7 pb-16 flex flex-col gap-6">
         <h1 className={`${titleFont} text-[40px] leading-tight`}>Mon panier</h1>
 
-        {/* après le paiement */}
-        {paid && (
-          <div className="bg-[#E3F0D5] text-[#2B571C] rounded-2xl p-5 font-semibold">
-            ✓ Merci ! Votre commande est validée (paiement fictif).
-          </div>
-        )}
-
         {/* message d'erreur */}
         {error && (
           <div className="bg-[#F9E1E1] text-[#861B28] rounded-2xl p-4 font-semibold">{error}</div>
         )}
 
         {/* panier vide */}
-        {cart.items.length === 0 && !paid && (
+        {cart.items.length === 0 && (
           <div className="bg-white border border-[#E4E4DC] rounded-2xl p-8 flex flex-col items-start gap-4">
             <p className="text-lg">Votre panier est vide.</p>
             <Link href="/?q=" className="rounded-full bg-[#0F3D2E] hover:bg-[#145A43] text-white font-semibold px-5 py-2.5">
@@ -156,11 +152,12 @@ export default function PanierPage() {
               </div>
               <button
                 onClick={pay}
-                className="rounded-full bg-[#0F3D2E] hover:bg-[#145A43] text-white font-semibold text-[15px] min-h-11"
+                disabled={paying}
+                className="rounded-full bg-[#0F3D2E] hover:bg-[#145A43] text-white font-semibold text-[15px] min-h-11 disabled:opacity-60 disabled:cursor-wait"
               >
-                Payer
+                {paying ? "Redirection vers le paiement…" : "Payer"}
               </button>
-              <span className="text-xs text-[#5B655F] text-center">Paiement fictif pour le moment</span>
+              <span className="text-xs text-[#5B655F] text-center">Paiement sécurisé par Stripe (mode test)</span>
             </aside>
           </div>
         )}

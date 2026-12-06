@@ -19,9 +19,10 @@ export const cart = {
   add: vi.fn(async () => null),
   setQty: vi.fn(async () => null),
   remove: vi.fn(async () => null),
+  refresh: vi.fn(),
 };
 
 vi.mock("@/components/CartContext", () => ({
   CartProvider: ({ children }: { children: React.ReactNode }) => children,
-  useCart: () => ({ cart: cart.value, add: cart.add, setQty: cart.setQty, remove: cart.remove }),
+  useCart: () => ({ cart: cart.value, add: cart.add, setQty: cart.setQty, remove: cart.remove, refresh: cart.refresh }),
 }));

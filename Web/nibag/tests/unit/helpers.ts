@@ -14,7 +14,7 @@ export const request = (url: string, body?: unknown) =>
 export const params = (id: string) => ({ params: Promise.resolve({ id }) });
 
 // Mocks partagés de la base et de la session (à utiliser avec vi.mock dans chaque fichier)
-export const dbMock = { query: vi.fn() };
+export const dbMock = { query: vi.fn(), connect: vi.fn() };
 export const sessionMock = {
   getSession: vi.fn(),
   createSession: vi.fn(),
