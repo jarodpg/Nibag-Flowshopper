@@ -5,6 +5,7 @@ import pandas as pd
 from fastapi import APIRouter
 from chargement import ressources
 
+
 router = APIRouter()
 
 
@@ -125,6 +126,15 @@ def cold_start(diets: str = "", allergens: str = "", categories: str = "", k: in
     """
         Recommandations pour un nouveau villageois, a partir des preferences declarees à sa premiere visite
     """
-    df = recommander_coldstart(declared_diets=diets, declared_allergens=allergens,
-                               favorite_categories=categories, top_k=k)
-    return {"items": json.loads(df.to_json(orient="records"))}
+    df = recommander_coldstart(declared_diets=diets, declared_allergens=allergens, favorite_categories=categories, top_k=k)
+    items = json.loads(df.to_json(orient="records"))
+
+    # va aller regarder les diets et categorie et les mettre donc ona  par exemple : "pomme" "sucre"
+    declare = ", ".join(x for x in [diets, categories] if x)
+    for item in items:
+        if declare:
+            item["reason"] = f"Apprécié par des villageois aux préférences proches des vôtres ({declare})"
+        else:
+            item["reason"] = "Populaire chez les nouveaux villageois"
+
+    return {"items": items}

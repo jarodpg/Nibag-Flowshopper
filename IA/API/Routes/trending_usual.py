@@ -1,10 +1,12 @@
 from fastapi import APIRouter, HTTPException
 from chargement import ressources
+from filtres import filtrer_allergenes
+
 
 router = APIRouter()
 
 @router.get("/recommendations/trending_usual/{user_id}")
-def recommended_forU(user_id: str):
+def recommended_forU(user_id: str, allergens: str = ""):
     """
     Fonction pour le trending and usuage.
     Les populaires marchent toujours (liste de secours pour un villageois inconnu)
@@ -13,8 +15,8 @@ def recommended_forU(user_id: str):
     reco = ressources["trending_usual"]
     return {
         "user_id": user_id,
-        "usuals":  reco["usuals"].get(user_id, []),
-        "popular": reco["popular"].get(user_id, reco["popular_defaut"]),
+        "usuals":  filtrer_allergenes(reco["usuals"].get(user_id, []), allergens),
+        "popular": filtrer_allergenes(reco["popular"].get(user_id, reco["popular_defaut"]), allergens),
     }
 
 
