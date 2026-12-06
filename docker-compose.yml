@@ -28,6 +28,19 @@ services:
       db:
         condition: service_healthy
 
+  ai:
+    build: ./IA
+    env_file: .env
+    environment:
+      RECO_MODEL_EMPLACEMENT: /app/models
+      RECO_CSV_EMPLACEMENT: /app/data
+    volumes:
+      - ./IA/models:/app/models:ro
+      - ./Data:/app/data:ro
+    ports:
+      - "8000:8000"
+      
+      
   stripe:
     image: stripe/stripe-cli
     command: listen --events checkout.session.completed --forward-to web:3000/api/webhooks/stripe
