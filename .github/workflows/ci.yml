@@ -1,8 +1,5 @@
 name: CI
 
-# Reprise de la CI de Code Wash : runner self-hosted d'Epitech, Node 22, npm ci, lint, complexité, tests, build.
-# Ajouts pour le sujet : tests end-to-end (ordinateur + téléphone) avec contrôle d'accessibilité,
-# couverture minimale de 60 %, et tests de l'équipe IA (pytest) dès qu'ils existent.
 on:
   pull_request:
   push:
@@ -122,7 +119,7 @@ jobs:
       - name: Récupérer le code
         uses: actions/checkout@v5
 
-      # Le dossier IA/ ne contient encore que des notebooks : le job se lance dès que IA/tests/ existe
+      
       - name: Chercher les tests de l'équipe IA
         id: tests
         run: |

@@ -1,4 +1,4 @@
-// Configuration ESLint utilisée UNIQUEMENT pour mesurer la complexité (reprise de Code Wash).
+// Configuration ESLint utilisée UNIQUEMENT pour mesurer la complexité .
 // Elle réutilise la config du projet et ajoute deux règles en avertissement :
 //   - complexity : complexité cyclomatique maximale par fonction
 //   - max-lines-per-function : longueur maximale d'une fonction
