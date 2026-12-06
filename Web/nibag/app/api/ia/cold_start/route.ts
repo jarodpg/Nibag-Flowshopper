@@ -4,6 +4,7 @@ import { getSession } from "@/lib/session";
 
 const RECO_API_URL = process.env.RECO_API_URL;
 
+// eslint-disable-next-line complexity -- 4 cas à traiter : visiteur, villageois avec historique, nouveau villageois, IA indisponible
 export async function GET() {
     // on recupere le user connecte
     const session = await getSession();
