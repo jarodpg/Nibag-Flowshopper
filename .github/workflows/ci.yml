@@ -73,11 +73,14 @@ jobs:
           --health-interval 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://test:test@localhost:${{ job.services.postgres.ports['5432'] }}/test
       SESSION_SECRET: secret-de-test-pour-la-ci
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v5
+
+     
+      - name: Configurer DATABASE_URL
+        run: echo "DATABASE_URL=postgresql://test:test@localhost:${{ job.services.postgres.ports['5432'] }}/test" >> "$GITHUB_ENV"
 
       - name: Installer Node.js
         uses: actions/setup-node@v5
