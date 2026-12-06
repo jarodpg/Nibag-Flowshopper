@@ -37,6 +37,6 @@ test.describe("Catalogue", () => {
 
   test("produit en rupture de stock", async ({ page }) => {
     await page.goto("/produit/FS-0014");
-    await expect(page.getByText("Rupture de stock")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Rupture de stock" })).toBeDisabled();
   });
 });

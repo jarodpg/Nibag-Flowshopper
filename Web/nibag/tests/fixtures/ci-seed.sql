@@ -20,6 +20,13 @@ CREATE TABLE flowshopper_users (
   is_admin boolean NOT NULL DEFAULT false
 );
 
+CREATE TABLE cart_items (
+  user_id text NOT NULL, product_id text NOT NULL,
+  quantity integer NOT NULL CHECK (quantity > 0),
+  added_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, product_id)
+);
+
 CREATE TABLE flowshopper_orders (
   order_id text, user_id text, order_number bigint, order_date date, product_id text, quantity bigint
 );
