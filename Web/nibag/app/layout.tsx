@@ -14,6 +14,10 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+export const metadata = {
+  title: "Nibag",
+};
+
 export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${bricolage.variable} ${inter.variable}`}>

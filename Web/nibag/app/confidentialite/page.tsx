@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { FaArrowLeft, FaShieldAlt, FaRobot, FaLock, FaUserCheck } from "react-icons/fa";
+import { FaArrowLeft, FaRobot, FaLock, FaUserCheck } from "react-icons/fa";
 
 export default function ConfidentialitePage() {
   return (

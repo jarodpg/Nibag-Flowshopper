@@ -48,6 +48,9 @@ const NUTRI_COLORS: Record<string, string> = {
   E: "#E63E11",
 };
 
+// Texte noir sur B, C, D et E s
+const NUTRI_DARK_TEXT = new Set(["B", "C", "D", "E"]);
+
 // Lignes du tableau nutritionnel : [colonne, libellé, unité]
 const NUTRITION: [keyof ProductFull, string, string][] = [
   ["energy_kcal", "Énergie", "kcal"],
@@ -134,7 +137,7 @@ export default function ProductDetail({ product: p, formats, color }: Props) {
 
           <div className="flex gap-2 flex-wrap">
             {nutri && (
-              <span style={{ background: NUTRI_COLORS[nutri] ?? "#5B655F" }} className="text-white font-bold text-sm rounded-full px-3 py-1.5">
+              <span style={{ background: NUTRI_COLORS[nutri] ?? "#5B655F" }} className={`${NUTRI_DARK_TEXT.has(nutri) ? "text-black" : "text-white"} font-bold text-sm rounded-full px-3 py-1.5`}>
                 Nutri-Score {nutri}
               </span>
             )}

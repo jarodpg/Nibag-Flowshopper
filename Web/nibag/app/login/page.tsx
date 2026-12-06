@@ -142,7 +142,7 @@ export default function LoginPage() {
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-200" />
             </div>
-            <span className="relative bg-white px-4 text-sm text-gray-400">ou</span>
+            <span className="relative bg-white px-4 text-sm text-gray-600">ou</span>
           </div>
 
           {/* Continuer sans compte */}
