@@ -16,15 +16,28 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const { rows } = await db.query(`SELECT ${COLUMNS} FROM flowshopper_users WHERE user_id = $1`, [id]);
   if (!rows[0]) return NextResponse.json({ error: "Utilisateur introuvable" }, { status: 404 });
-  const purchases = await db.query(
-    `SELECT o.order_id, o.order_number, o.order_date, sum(o.quantity)::int AS items,
-       sum(o.quantity * c.price_bells)::float8 AS total
-     FROM flowshopper_orders o JOIN flowshopper_catalog c ON c.id = o.product_id
-     WHERE o.user_id = $1
-     GROUP BY o.order_id, o.order_number, o.order_date ORDER BY o.order_date DESC`,
-    [id]
-  );
-  return NextResponse.json({ ...rows[0], purchases: purchases.rows });
+  const [purchases, consents, events] = await Promise.all([
+    db.query(
+      `SELECT o.order_id, o.order_number, o.order_date, sum(o.quantity)::int AS items,
+         sum(o.quantity * c.price_bells)::float8 AS total
+       FROM flowshopper_orders o JOIN flowshopper_catalog c ON c.id = o.product_id
+       WHERE o.user_id = $1
+       GROUP BY o.order_id, o.order_number, o.order_date ORDER BY o.order_date DESC`,
+      [id]
+    ),
+    db.query("SELECT personalization, analytics, updated_at FROM consents WHERE user_id = $1", [id]),
+    db.query(
+      `SELECT id, created_at, type, feature, product_id, status FROM events
+       WHERE user_id = $1 ORDER BY created_at DESC LIMIT 100`,
+      [id]
+    ),
+  ]);
+  return NextResponse.json({
+    ...rows[0],
+    purchases: purchases.rows,
+    consents: consents.rows[0] ?? null,
+    events: events.rows,
+  });
 }
 
 // PATCH /api/bo/users/<user_id>  { role: "villageois" | "analyste" | "admin" }

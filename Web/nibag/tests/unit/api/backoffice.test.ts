@@ -151,9 +151,16 @@ describe("/api/bo/users/[id]", () => {
     asAdmin();
     dbMock.query
       .mockResolvedValueOnce(result([{ id: "V-0001" }]))
-      .mockResolvedValueOnce(result([{ order_id: "O-1", items: 3, total: 300 }]));
+      .mockResolvedValueOnce(result([{ order_id: "O-1", items: 3, total: 300 }]))
+      .mockResolvedValueOnce(result([]))
+      .mockResolvedValueOnce(result([{ id: 1, type: "reco_shown" }]));
     const res = await user.GET(request("/x"), params("V-0001"));
-    expect(await res.json()).toEqual({ id: "V-0001", purchases: [{ order_id: "O-1", items: 3, total: 300 }] });
+    expect(await res.json()).toEqual({
+      id: "V-0001",
+      purchases: [{ order_id: "O-1", items: 3, total: 300 }],
+      consents: null,
+      events: [{ id: 1, type: "reco_shown" }],
+    });
     expect(dbMock.query.mock.calls[2][1]).toEqual(["V-0001"]);
     asAdmin();
     dbMock.query.mockResolvedValueOnce(result([]));

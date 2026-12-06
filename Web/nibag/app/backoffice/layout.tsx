@@ -13,7 +13,7 @@ import {
   RefineThemes,
 } from "@refinedev/antd";
 import { ConfigProvider, App as AntdApp } from "antd";
-import { DashboardOutlined, ShoppingCartOutlined, ShopOutlined, UserOutlined } from "@ant-design/icons";
+import { BarChartOutlined, DashboardOutlined, ShoppingCartOutlined, ShopOutlined, SwapOutlined, UserOutlined } from "@ant-design/icons";
 import "@refinedev/antd/dist/reset.css";
 
 export default function BackofficeLayout({
@@ -60,6 +60,16 @@ export default function BackofficeLayout({
               list: "/backoffice/products",
               edit: role === "admin" ? "/backoffice/products/edit/:id" : undefined,
               meta: { label: "Produits", icon: <ShopOutlined /> },
+            },
+            {
+              name: "events",
+              list: "/backoffice/events",
+              meta: { label: "Flux de données", icon: <SwapOutlined /> },
+            },
+            {
+              name: "usage",
+              list: "/backoffice/usage",
+              meta: { label: "Recos et usage", icon: <BarChartOutlined /> },
             },
           ].concat(role === "admin" ? [
             {
