@@ -8,6 +8,7 @@ import Avantages from "@/components/Avantages";
 import ProductList from "@/components/ProductList";
 import Pagination from "@/components/Pagination";
 import { Product } from "@/components/ProductCard";
+import PreferencesPopup from "@/components/PreferencesPopup";
 
 // Contenu de la page d'accueil. Tout se lit dans l'adresse :
 //   /                       -> accueil
@@ -22,6 +23,8 @@ export default function HomeContent() {
   const category = params.get("category");
   const page = Number(params.get("page")) || 1;
   const isList = q !== null || category !== null;
+  // ?preferences=1 dans l'adresse juste après l'inscription -> on ouvre la pop-up
+  const showPreferences = params.get("preferences") !== null;
 
   const [categories, setCategories] = useState<string[]>([]);
   const [items, setItems] = useState<Product[]>([]);
@@ -76,6 +79,9 @@ export default function HomeContent() {
           </>
         )}
       </main>
+
+      {/* en fermant la pop-up on enlève ?preferences=1 de l'adresse */}
+      {showPreferences && <PreferencesPopup onClose={() => router.replace("/")} />}
     </div>
   );
 }
