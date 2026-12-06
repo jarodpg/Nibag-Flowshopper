@@ -6,6 +6,7 @@ import pandas as pd
 MODELES = os.getenv("RECO_MODEL_EMPLACEMENT", "models")
 DATA = os.getenv("RECO_CSV_EMPLACEMENT", "Data")
 
+ressources = {}
 
 def charger_tout():
     """
@@ -14,7 +15,7 @@ def charger_tout():
     return {
         "buy_again": joblib.load(f"{MODELES}/buy_again.joblib"),
         "cold_start": joblib.load(f"{MODELES}/coldstart.joblib"),
-        "sim_produits": pd.read_pickle(f"{MODELES}/similaires_product.joblib"),
+        "sim_produits": joblib.load(f"{MODELES}/similaires_product.joblib"),
         "cartes_ponderees": pd.read_pickle(f"{MODELES}/cartes_ponderees.pkl"),
         "params": json.load(open(f"{MODELES}/params.json")),
         "catalogue": pd.read_csv(f"{DATA}/flowshopper_catalog.csv"),
