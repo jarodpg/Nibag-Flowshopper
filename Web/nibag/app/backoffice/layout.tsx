@@ -64,7 +64,8 @@ export default function BackofficeLayout({
             {
               name: "users",
               list: "/backoffice/users",
-              meta: { label: "Clients", icon: <UserOutlined /> },
+              show: "/backoffice/users/show/:id",
+              meta: { label: "Villageois", icon: <UserOutlined /> },
             },
           ]}
         >

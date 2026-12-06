@@ -70,11 +70,12 @@ describe("listes paginées", () => {
     expect(dbMock.query.mock.calls[1][1][0]).toBe("baguette");
   });
 
-  it("users : jamais de password_hash", async () => {
+  it("users : pseudonymisés, ni mot de passe ni email ni nom", async () => {
     asAdmin();
     dbMock.query.mockResolvedValueOnce(result([])).mockResolvedValueOnce(result([{ count: 0 }]));
     await users.GET(request("/x"));
     expect(dbMock.query.mock.calls[1][0]).not.toContain("password_hash");
+    expect(dbMock.query.mock.calls[1][0]).not.toMatch(/email|first_name|last_name/);
     expect(dbMock.query.mock.calls[1][0]).toContain("NULLS LAST");
   });
 });
@@ -146,10 +147,14 @@ describe("PATCH /api/bo/products/[id]", () => {
 });
 
 describe("/api/bo/users/[id]", () => {
-  it("GET renvoie le client, ou 404", async () => {
+  it("GET renvoie le villageois avec ses achats, ou 404", async () => {
     asAdmin();
-    dbMock.query.mockResolvedValueOnce(result([{ id: "V-0001" }]));
-    expect((await user.GET(request("/x"), params("V-0001"))).status).toBe(200);
+    dbMock.query
+      .mockResolvedValueOnce(result([{ id: "V-0001" }]))
+      .mockResolvedValueOnce(result([{ order_id: "O-1", items: 3, total: 300 }]));
+    const res = await user.GET(request("/x"), params("V-0001"));
+    expect(await res.json()).toEqual({ id: "V-0001", purchases: [{ order_id: "O-1", items: 3, total: 300 }] });
+    expect(dbMock.query.mock.calls[2][1]).toEqual(["V-0001"]);
     asAdmin();
     dbMock.query.mockResolvedValueOnce(result([]));
     expect((await user.GET(request("/x"), params("V-9999"))).status).toBe(404);
@@ -189,13 +194,15 @@ describe("GET /api/bo/stats", () => {
       .mockResolvedValueOnce(result([{ customers: 3 }]))
       .mockResolvedValueOnce(result([{ month: "2026-01", orders: 10, revenue: 500 }]))
       .mockResolvedValueOnce(result([{ id: "FS-0001", name: "Pain", sold: 7 }]))
-      .mockResolvedValueOnce(result([{ id: "FS-0002", name: "Lait", category: "Food", stock: 0 }]));
+      .mockResolvedValueOnce(result([{ id: "FS-0002", name: "Lait", category: "Food", stock: 0 }]))
+      .mockResolvedValueOnce(result([{ id: "FS-0003", name: "Sel", sold: 0 }]));
     expect(await (await stats.GET()).json()).toEqual({
       orders: 10,
       revenue: 500,
       customers: 3,
       byMonth: [{ month: "2026-01", orders: 10, revenue: 500 }],
       topProducts: [{ id: "FS-0001", name: "Pain", sold: 7 }],
+      worstProducts: [{ id: "FS-0003", name: "Sel", sold: 0 }],
       lowStock: [{ id: "FS-0002", name: "Lait", category: "Food", stock: 0 }],
       lowStockThreshold: 10,
     });

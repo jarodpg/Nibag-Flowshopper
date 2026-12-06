@@ -1,6 +1,6 @@
 "use client";
 
-import { List, useTable } from "@refinedev/antd";
+import { List, ShowButton, useTable } from "@refinedev/antd";
 import { useUpdate } from "@refinedev/core";
 import { Form, Input, Switch, Table } from "antd";
 
@@ -15,18 +15,15 @@ export default function UsersListPage() {
   const { mutate } = useUpdate();
 
   return (
-    <List title="Clients">
+    <List title="Villageois">
       <Form {...searchFormProps} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="q">
-          <Input.Search placeholder="Id, email, prénom ou nom" allowClear onSearch={searchFormProps.form?.submit} />
+          <Input.Search placeholder="Id du villageois" allowClear onSearch={searchFormProps.form?.submit} />
         </Form.Item>
       </Form>
 
       <Table {...tableProps} rowKey="id">
-        <Table.Column dataIndex="id" title="Id" />
-        <Table.Column dataIndex="email" title="Email" sorter />
-        <Table.Column dataIndex="first_name" title="Prénom" sorter />
-        <Table.Column dataIndex="last_name" title="Nom" sorter />
+        <Table.Column dataIndex="id" title="Id" sorter />
         <Table.Column dataIndex="declared_diets" title="Régimes" />
         <Table.Column dataIndex="declared_allergens" title="Allergènes" />
         <Table.Column dataIndex="favorite_categories" title="Rayons préférés" />
@@ -41,6 +38,7 @@ export default function UsersListPage() {
             />
           )}
         />
+        <Table.Column title="Données" render={(_, r: User) => <ShowButton hideText size="small" recordItemId={r.id} />} />
       </Table>
     </List>
   );
