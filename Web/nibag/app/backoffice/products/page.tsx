@@ -2,20 +2,16 @@
 
 import { EditButton, List, useTable } from "@refinedev/antd";
 import { Form, Input, Table, Tag } from "antd";
-import { useLiveRefresh } from "@/lib/useLiveRefresh";
 
 // Liste des produits : GET /api/bo/products (recherche ?q=, pagination, tri)
 export default function ProductsListPage() {
-  const { tableProps, tableQuery, searchFormProps } = useTable<{ id: string; stock: number }, never, { q: string }>({
+  const { tableProps, searchFormProps } = useTable<{ id: string; stock: number }, never, { q: string }>({
     resource: "products",
     onSearch: ({ q }) => [{ field: "q", operator: "eq", value: q }],
   });
 
-  const live = useLiveRefresh(tableQuery.refetch);
-
   return (
     <List title="Produits">
-      <div role="status" aria-live="polite">{live}</div>
       <Form {...searchFormProps} layout="inline" style={{ marginBottom: 16 }}>
         <Form.Item name="q">
           <Input.Search placeholder="Nom, marque ou id" allowClear onSearch={searchFormProps.form?.submit} />

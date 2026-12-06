@@ -2,14 +2,13 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin, STAFF } from "@/lib/admin";
 import { RECO_FEATURES, STORE_FEATURES } from "@/lib/events";
-import { recoStatus } from "@/lib/reco";
 
 export async function GET(req: Request) {
   const denied = await requireAdmin(STAFF);
   if (denied) return denied;
 
   const real = new URL(req.url).searchParams.get("real") === "true";
-  const [flow, reco, store, service] = await Promise.all([
+  const [flow, reco, store] = await Promise.all([
     db.query("SELECT status, count(*)::int AS count FROM events WHERE NOT $1 OR NOT simulated GROUP BY status", [real]),
     db.query(
       `SELECT f AS feature,
@@ -29,8 +28,7 @@ export async function GET(req: Request) {
        GROUP BY f ORDER BY array_position($1::text[], f)`,
       [STORE_FEATURES, real]
     ),
-    recoStatus(),
   ]);
 
-  return NextResponse.json({ service, flow: flow.rows, reco: reco.rows, store: store.rows });
+  return NextResponse.json({ flow: flow.rows, reco: reco.rows, store: store.rows });
 }

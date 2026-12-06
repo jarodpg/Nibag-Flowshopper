@@ -75,8 +75,7 @@ INSERT INTO flowshopper_users (user_id, declared_allergens, favorite_categories)
   ('V-0002', NULL, NULL),
   ('V-0322', 'gluten', NULL);
 INSERT INTO flowshopper_users (user_id, email, password_hash, first_name, last_name, role) VALUES
-  ('admin-test', 'admin@nibag.test', '$2b$10$GUPD1gHMJOHpn4MJnprCEe0f4y2j2LwNMrI7mpQ.W9UuVPNnNpPdu', 'Admin', 'Test', 'admin'),
-  ('analyste-test', 'analyste@nibag.test', '$2b$10$YgQ.txslwXqPwEy5lHmmp.y2rqrTpN302wrpXCgPPCoRg1zHil89O', 'Analyste', 'Test', 'analyste');
+  ('admin-test', 'admin@nibag.test', '$2b$10$GUPD1gHMJOHpn4MJnprCEe0f4y2j2LwNMrI7mpQ.W9UuVPNnNpPdu', 'Admin', 'Test', 'admin');
 
 INSERT INTO flowshopper_orders VALUES
   ('O-000001', 'V-0001', 1, '2026-01-05', 'FS-0001', 2),

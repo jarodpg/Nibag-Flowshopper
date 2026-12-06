@@ -1,7 +1,6 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
-import { relayEvents } from "@/lib/relay";
 import { contractError, requiredConsent, type Consent, type IncomingEvent } from "@/lib/events";
 
 const MAX_BATCH = 100;
@@ -41,7 +40,6 @@ export async function POST(req: Request) {
        FROM jsonb_to_recordset($4) AS e(type text, feature text, product_id text, status text, error text)`,
       [session.userId, body.session_id, body.simulated === true, JSON.stringify(records)]
     );
-    after(relayEvents);
   }
   return NextResponse.json({ stored: records.length, skipped: events.length - records.length });
 }

@@ -4,7 +4,6 @@ import { createServer } from "node:http";
 import next from "next";
 import { WebSocketServer } from "ws";
 import { jwtVerify } from "jose";
-import pg from "pg";
 
 const dev = process.env.NODE_ENV !== "production";
 const port = Number(process.env.PORT) || 3000;
@@ -13,17 +12,6 @@ const key = new TextEncoder().encode(process.env.SESSION_SECRET);
 // liste des connexions pour chaque user, ses onglets ouverts
 const clients = new Map();
 const backoffice = new Set();
-const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-
-async function isStaff(userId) {
-  if (!userId) return false;
-  try {
-    const { rows } = await db.query("SELECT role FROM flowshopper_users WHERE user_id = $1", [userId]);
-    return ["analyste", "admin"].includes(rows[0]?.role);
-  } catch {
-    return false;
-  }
-}
 
 // renvoie l'id du user grâce au cookie "session", ou null si pas connecté
 async function getUserId(req) {
@@ -72,7 +60,7 @@ const server = createServer((req, res) => {
     });
   }
 
-  if (req.method !== "GET" && (req.url.startsWith("/api/webhooks") || req.url.startsWith("/api/bo") || req.url.startsWith("/api/events"))) {
+  if (req.method !== "GET" && (req.url.startsWith("/api/webhooks") || req.url.startsWith("/api/bo"))) {
     res.on("finish", () => {
       if (res.statusCode !== 200) return;
       for (const ws of backoffice) {
@@ -91,8 +79,8 @@ const wss = new WebSocketServer({ noServer: true });
 // un navigateur veut ouvrir un websocket cest définit par upgrade
 server.on("upgrade", async (req, socket, head) => {
   if (req.url.startsWith("/ws/bo")) {
-    if (!(await isStaff(await getUserId(req)))) {
-      socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+    if (!(await getUserId(req))) {
+      socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
       socket.destroy();
       return;
     }
