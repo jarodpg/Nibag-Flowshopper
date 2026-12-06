@@ -46,15 +46,17 @@ export default function Header({ categories, activeCategory }: Props) {
           <span className={`${titleFont} text-[30px] tracking-tight text-[#0F3D2E]`}>nibag</span>
         </Link>
 
-        <form onSubmit={submit} className="flex flex-1 min-w-60 items-center gap-2 bg-[#F1F2EC] rounded-full py-1 pr-1 pl-4">
-          <FaSearch className="text-[#5B655F] shrink-0" />
+        <form role="search" onSubmit={submit} className="flex flex-1 min-w-60 items-center gap-2 bg-[#F1F2EC] rounded-full py-1 pr-1 pl-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#0F3D2E]">
+          <FaSearch aria-hidden className="text-[#5B655F] shrink-0" />
           <input
+            type="search"
+            aria-label="Rechercher un produit"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Rechercher un produit, une marque…"
-            className="flex-1 bg-transparent text-[15px] min-h-10 outline-none placeholder:text-[#5B655F]"
+            className="flex-1 bg-transparent text-[15px] min-h-11 outline-none placeholder:text-[#5B655F]"
           />
-          <button type="submit" className="rounded-full bg-[#0F3D2E] hover:bg-[#145A43] text-white font-semibold text-[15px] px-5 min-h-10">
+          <button type="submit" className="rounded-full bg-[#0F3D2E] hover:bg-[#145A43] text-white font-semibold text-[15px] px-5 min-h-11">
             Rechercher
           </button>
         </form>

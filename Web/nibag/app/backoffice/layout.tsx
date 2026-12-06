@@ -37,7 +37,13 @@ export default function BackofficeLayout({
   if (!role) return <div>Vérification admin...</div>;
 
   return (
-    <ConfigProvider theme={RefineThemes.Green}>
+    <ConfigProvider
+      theme={{
+        ...RefineThemes.Green,
+        token: { ...RefineThemes.Green.token, colorPrimary: "#0F3D2E", colorTextDescription: "rgba(0, 0, 0, 0.65)" },
+        components: { Menu: { itemSelectedBg: "#E3F0D5", itemSelectedColor: "#0F3D2E" } },
+      }}
+    >
       <AntdApp>
         <Refine
           routerProvider={routerProvider}

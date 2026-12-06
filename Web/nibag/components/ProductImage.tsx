@@ -8,11 +8,12 @@ type Props = {
   name: string;
   color: string[]; // [fond, texte] de la catégorie, pour la vignette de secours
   big?: boolean; // true sur la fiche produit
+  decorative?: boolean;
 };
 
 // Image du produit : public/products/<id>.webp (ex. FS-0001.webp).
 // Si elle n'existe pas, on affiche une vignette colorée avec l'initiale.
-export default function ProductImage({ id, name, color, big }: Props) {
+export default function ProductImage({ id, name, color, big, decorative }: Props) {
   const [missing, setMissing] = useState(false);
   const rounded = big ? "rounded-3xl" : "rounded-xl";
   // les images font 400 px : on ne les affiche pas plus grand pour qu'elles ne soient pas pixelisées
@@ -23,7 +24,7 @@ export default function ProductImage({ id, name, color, big }: Props) {
       <div className={`relative aspect-square overflow-hidden w-full ${size} ${rounded}`}>
         <Image
           src={`/products/${id}.webp`}
-          alt={name}
+          alt={decorative ? "" : name}
           fill
           sizes={big ? "400px" : "230px"}
           className="object-cover"

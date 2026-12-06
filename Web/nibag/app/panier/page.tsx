@@ -91,8 +91,8 @@ export default function PanierPage() {
               {cart.items.map((item) => (
                 <li key={item.id} className="bg-white border border-[#E4E4DC] rounded-2xl p-3 flex items-center gap-4 flex-wrap">
                   {/* image */}
-                  <Link href={`/produit/${item.id}`} className="w-20 shrink-0">
-                    <ProductImage id={item.id} name={item.name} color={IMAGE_COLOR} />
+                  <Link href={`/produit/${item.id}`} className="w-20 shrink-0" aria-hidden tabIndex={-1}>
+                    <ProductImage id={item.id} name={item.name} color={IMAGE_COLOR} decorative />
                   </Link>
 
                   {/* nom, marque, prix */}
@@ -106,19 +106,21 @@ export default function PanierPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => decrease(item.id, item.quantity)}
-                      aria-label="Enlever un"
-                      className="rounded-full border border-[#D5D8CE] min-h-10 min-w-10 flex items-center justify-center hover:border-[#0F3D2E]"
+                      aria-label={`Enlever un ${item.name}`}
+                      className="rounded-full border border-[#5B655F] min-h-11 min-w-11 flex items-center justify-center hover:border-[#0F3D2E]"
                     >
-                      <FaMinus />
+                      <FaMinus aria-hidden />
                     </button>
-                    <span className="font-bold min-w-6 text-center">{item.quantity}</span>
+                    <span className="font-bold min-w-6 text-center" role="status">
+                      <span className="sr-only">Quantité : </span>{item.quantity}
+                    </span>
                     <button
                       onClick={() => increase(item.id, item.quantity)}
                       disabled={item.quantity >= item.stock}
-                      aria-label="Ajouter un"
-                      className="rounded-full border border-[#D5D8CE] min-h-10 min-w-10 flex items-center justify-center hover:border-[#0F3D2E] disabled:opacity-40 disabled:cursor-not-allowed"
+                      aria-label={`Ajouter un ${item.name}`}
+                      className="rounded-full border border-[#5B655F] min-h-11 min-w-11 flex items-center justify-center hover:border-[#0F3D2E] disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                      <FaPlus />
+                      <FaPlus aria-hidden />
                     </button>
                   </div>
 
@@ -130,10 +132,10 @@ export default function PanierPage() {
                   {/* supprimer */}
                   <button
                     onClick={() => deleteItem(item.id)}
-                    aria-label="Supprimer l'article"
-                    className="rounded-full text-[#861B28] min-h-10 min-w-10 flex items-center justify-center hover:bg-[#F9E1E1]"
+                    aria-label={`Supprimer ${item.name} du panier`}
+                    className="rounded-full text-[#861B28] min-h-11 min-w-11 flex items-center justify-center hover:bg-[#F9E1E1]"
                   >
-                    <FaTrash />
+                    <FaTrash aria-hidden />
                   </button>
                 </li>
               ))}

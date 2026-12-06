@@ -22,7 +22,7 @@ export default function VillagerShowPage() {
   const { query, result: villager } = useShow<Villager>({ resource: "users", id });
 
   return (
-    <Show isLoading={query.isLoading} title={`Villageois ${id}`}>
+    <Show goBack={false} isLoading={query.isLoading} title={`Villageois ${id}`}>
       {villager && (
         <>
           <Descriptions bordered column={1} size="small" title="Préférences déclarées">

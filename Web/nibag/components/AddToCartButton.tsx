@@ -4,11 +4,12 @@ import { FaShoppingCart } from "react-icons/fa";
 import { useCart } from "./CartContext";
 
 type Props = {
+  name?: string;
   productId: string;
   stock?: number | string; // si 0 -> bouton gris rupture stock
 };
 
-export default function AddToCartButton({ productId, stock }: Props) {
+export default function AddToCartButton({ productId, stock, name }: Props) {
   const { add } = useCart();
   // message affiché sous le bouton ajt ou erreur 
   const [message, setMessage] = useState("");
@@ -36,13 +37,14 @@ export default function AddToCartButton({ productId, stock }: Props) {
     <div className="flex flex-col gap-1">
       <button
         onClick={handleClick}
+        aria-label={name && !outOfStock ? `Ajouter au panier : ${name}` : undefined}
         disabled={loading || outOfStock}
         className="flex items-center justify-center gap-2 rounded-full bg-[#0F3D2E] hover:bg-[#145A43] text-white font-semibold text-[15px] px-5 min-h-11 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        <FaShoppingCart />
+        <FaShoppingCart aria-hidden />
         {outOfStock ? "Rupture de stock" : "Ajouter au panier"}
       </button>
-      {message && <span className="text-sm font-semibold text-center">{message}</span>}
+      <span role="status" className="text-sm font-semibold text-center">{message}</span>
     </div>
   );
 }

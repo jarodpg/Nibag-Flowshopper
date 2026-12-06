@@ -51,12 +51,14 @@ export function ConsentFields({ initial }: { initial?: { personalization: boolea
           <input
             type="checkbox"
             name={c.name}
+            aria-labelledby={`${c.name}-title`}
+            aria-describedby={`${c.name}-text`}
             defaultChecked={initial?.[c.name as "personalization" | "analytics"] ?? false}
             className="mt-1 w-5 h-5 shrink-0 accent-[#0F3D2E]"
           />
           <span>
-            <span className="block font-semibold text-[#0F3D2E]">{c.title}</span>
-            <span className="block text-sm text-[#3F4A44]">{c.text}</span>
+            <span id={`${c.name}-title`} className="block font-semibold text-[#0F3D2E]">{c.title}</span>
+            <span id={`${c.name}-text`} className="block text-sm text-[#3F4A44]">{c.text}</span>
           </span>
         </label>
       ))}
