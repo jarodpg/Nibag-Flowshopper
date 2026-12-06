@@ -3,8 +3,10 @@ import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { requireAdmin } from "@/lib/admin";
 
+const ROLES = ["villageois", "analyste", "admin"];
+
 // liste des colonnes à renvoyer pour un utilisateur
-const COLUMNS = "user_id AS id, declared_diets, declared_allergens, favorite_categories, is_admin";
+const COLUMNS = "user_id AS id, declared_diets, declared_allergens, favorite_categories, role";
 
 // GET /api/bo/users/<user_id> -> le client
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -25,26 +27,26 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   return NextResponse.json({ ...rows[0], purchases: purchases.rows });
 }
 
-// PATCH /api/bo/users/<user_id>  { is_admin: true | false }
-// Seul is_admin est modifiable
+// PATCH /api/bo/users/<user_id>  { role: "villageois" | "analyste" | "admin" }
+// Seul le rôle est modifiable
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await requireAdmin();
   if (denied) return denied;
 
   const { id } = await params;
   const body = await req.json().catch(() => null);
-  if (typeof body?.is_admin !== "boolean") {
-    return NextResponse.json({ error: "is_admin doit être true ou false" }, { status: 400 });
+  if (!ROLES.includes(body?.role)) {
+    return NextResponse.json({ error: "role doit être villageois, analyste ou admin" }, { status: 400 });
   }
 
   const session = await getSession();
-  if (id === session?.userId && !body.is_admin) {
+  if (id === session?.userId && body.role !== "admin") {
     return NextResponse.json({ error: "Impossible de retirer vos propres droits admin" }, { status: 400 });
   }
 
   const { rows } = await db.query(
-    `UPDATE flowshopper_users SET is_admin = $2 WHERE user_id = $1 RETURNING ${COLUMNS}`,
-    [id, body.is_admin]
+    `UPDATE flowshopper_users SET role = $2 WHERE user_id = $1 RETURNING ${COLUMNS}`,
+    [id, body.role]
   );
   if (!rows[0]) return NextResponse.json({ error: "Utilisateur introuvable" }, { status: 404 });
   return NextResponse.json(rows[0]);

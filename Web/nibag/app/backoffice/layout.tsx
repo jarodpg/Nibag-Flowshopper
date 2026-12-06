@@ -22,19 +22,19 @@ export default function BackofficeLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [authorized, setAuthorized] = useState(false);
+  const [role, setRole] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/auth/me")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data?.user?.isAdmin) setAuthorized(true);
+        if (data?.user?.isAdmin) setRole(data.user.role);
         else router.replace("/");
       })
       .catch(() => router.replace("/"));
   }, [router]);
 
-  if (!authorized) return <div>Vérification admin...</div>;
+  if (!role) return <div>Vérification admin...</div>;
 
   return (
     <ConfigProvider theme={RefineThemes.Green}>
@@ -58,16 +58,17 @@ export default function BackofficeLayout({
             {
               name: "products",
               list: "/backoffice/products",
-              edit: "/backoffice/products/edit/:id",
+              edit: role === "admin" ? "/backoffice/products/edit/:id" : undefined,
               meta: { label: "Produits", icon: <ShopOutlined /> },
             },
+          ].concat(role === "admin" ? [
             {
               name: "users",
               list: "/backoffice/users",
               show: "/backoffice/users/show/:id",
               meta: { label: "Villageois", icon: <UserOutlined /> },
-            },
-          ]}
+            }
+          ] : [])}
         >
           {/*theme par defaut*/}
           <ThemedLayout Title={({ collapsed }) => <ThemedTitle collapsed={collapsed} text="NIBAG Admin" />}>

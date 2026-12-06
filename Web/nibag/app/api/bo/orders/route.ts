@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { listParams, listResponse, requireAdmin } from "@/lib/admin";
+import { listParams, listResponse, requireAdmin, STAFF } from "@/lib/admin";
 
 // GET /api/bo/orders?_start=0&_end=10&_sort=order_date&_order=desc
 
 export async function GET(req: Request) {
-  const denied = await requireAdmin();
+  const denied = await requireAdmin(STAFF);
   if (denied) return denied;
 
   const { start, limit, sort, order } = listParams(req, ["order_date", "order_number", "quantity"]);

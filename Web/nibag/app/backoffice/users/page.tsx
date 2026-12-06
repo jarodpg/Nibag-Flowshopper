@@ -2,9 +2,11 @@
 
 import { List, ShowButton, useTable } from "@refinedev/antd";
 import { useUpdate } from "@refinedev/core";
-import { Form, Input, Switch, Table } from "antd";
+import { Form, Input, Select, Table } from "antd";
 
-type User = { id: string; is_admin: boolean };
+type User = { id: string; role: string };
+
+const ROLES = ["villageois", "analyste", "admin"].map((role) => ({ value: role, label: role }));
 
 // Liste des clients : GET /api/bo/users
 export default function UsersListPage() {
@@ -28,13 +30,16 @@ export default function UsersListPage() {
         <Table.Column dataIndex="declared_allergens" title="Allergènes" />
         <Table.Column dataIndex="favorite_categories" title="Rayons préférés" />
         <Table.Column
-          dataIndex="is_admin"
-          title="Admin"
+          dataIndex="role"
+          title="Rôle"
           sorter
-          render={(isAdmin: boolean, r: User) => (
-            <Switch
-              checked={isAdmin}
-              onChange={(checked) => mutate({ resource: "users", id: r.id, values: { is_admin: checked } })}
+          render={(role: string, r: User) => (
+            <Select
+              value={role}
+              options={ROLES}
+              aria-label={`Rôle de ${r.id}`}
+              style={{ width: 130 }}
+              onChange={(value) => mutate({ resource: "users", id: r.id, values: { role: value } })}
             />
           )}
         />

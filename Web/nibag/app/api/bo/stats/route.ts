@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, STAFF } from "@/lib/admin";
 
 // En dessous de ce stock, le produit apparaît dans les alertes
 const LOW_STOCK = 10;
@@ -10,7 +10,7 @@ const SALES = "flowshopper_orders o JOIN flowshopper_catalog c ON c.id = o.produ
 
 // GET /api/bo/stats -> tous les KPI du tableau de bord
 export async function GET() {
-  const denied = await requireAdmin();
+  const denied = await requireAdmin(STAFF);
   if (denied) return denied;
 
   const [totals, customers, byMonth, topProducts, lowStock, worstProducts] = await Promise.all([

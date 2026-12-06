@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, STAFF } from "@/lib/admin";
 
 // GET /api/bo/products/<id> -> le produit
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const denied = await requireAdmin();
+  const denied = await requireAdmin(STAFF);
   if (denied) return denied;
 
   const { id } = await params;

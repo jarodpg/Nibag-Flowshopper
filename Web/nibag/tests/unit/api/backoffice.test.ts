@@ -27,7 +27,7 @@ describe("toutes les routes /api/bo refusent un non-admin", () => {
     ["products/[id] PATCH", () => product.PATCH(patch({ stock: 1 }), params("FS-0001"))],
     ["users", () => users.GET(request("/x"))],
     ["users/[id] GET", () => user.GET(request("/x"), params("V-0001"))],
-    ["users/[id] PATCH", () => user.PATCH(patch({ is_admin: true }), params("V-0001"))],
+    ["users/[id] PATCH", () => user.PATCH(patch({ role: "admin" }), params("V-0001"))],
     ["stats", () => stats.GET()],
   ];
 
@@ -39,7 +39,7 @@ describe("toutes les routes /api/bo refusent un non-admin", () => {
 
   it.each(calls)("%s : 403 pour un villageois", async (_, call) => {
     sessionMock.getSession.mockResolvedValue({ userId: "V-0001" });
-    dbMock.query.mockResolvedValue(result([{ is_admin: false }]));
+    dbMock.query.mockResolvedValue(result([{ role: "villageois" }]));
     expect((await call()).status).toBe(403);
     expect(dbMock.query).toHaveBeenCalledTimes(1); // seulement la vérification admin
   });
@@ -160,29 +160,55 @@ describe("/api/bo/users/[id]", () => {
     expect((await user.GET(request("/x"), params("V-9999"))).status).toBe(404);
   });
 
-  it("400 si is_admin n'est pas un booléen", async () => {
+  it("400 si le rôle n'existe pas", async () => {
     asAdmin();
-    expect((await user.PATCH(patch({ is_admin: "oui" }), params("V-0001"))).status).toBe(400);
+    expect((await user.PATCH(patch({ role: "chef" }), params("V-0001"))).status).toBe(400);
   });
 
   it("interdit de se retirer ses propres droits", async () => {
     asAdmin("admin-1");
-    const res = await user.PATCH(patch({ is_admin: false }), params("admin-1"));
+    const res = await user.PATCH(patch({ role: "villageois" }), params("admin-1"));
     expect(res.status).toBe(400);
     expect(dbMock.query).toHaveBeenCalledTimes(1); // aucune modification en base
   });
 
   it("donne les droits admin à un autre compte", async () => {
     asAdmin("admin-1");
-    dbMock.query.mockResolvedValueOnce(result([{ id: "V-0001", is_admin: true }]));
-    expect((await user.PATCH(patch({ is_admin: true }), params("V-0001"))).status).toBe(200);
-    expect(dbMock.query.mock.calls[1][1]).toEqual(["V-0001", true]);
+    dbMock.query.mockResolvedValueOnce(result([{ id: "V-0001", role: "admin" }]));
+    expect((await user.PATCH(patch({ role: "admin" }), params("V-0001"))).status).toBe(200);
+    expect(dbMock.query.mock.calls[1][1]).toEqual(["V-0001", "admin"]);
   });
 
   it("404 pour un compte inconnu", async () => {
     asAdmin("admin-1");
     dbMock.query.mockResolvedValueOnce(result([]));
-    expect((await user.PATCH(patch({ is_admin: true }), params("V-9999"))).status).toBe(404);
+    expect((await user.PATCH(patch({ role: "admin" }), params("V-9999"))).status).toBe(404);
+  });
+});
+
+describe("rôle analyste", () => {
+  const asAnalyst = () => {
+    sessionMock.getSession.mockResolvedValue({ userId: "analyste-1" });
+    dbMock.query.mockResolvedValueOnce(result([{ role: "analyste" }]));
+  };
+
+  it("voit les statistiques, les commandes et les produits", async () => {
+    for (const call of [() => orders.GET(request("/x")), () => products.GET(request("/x"))]) {
+      asAnalyst();
+      dbMock.query.mockResolvedValueOnce(result([])).mockResolvedValueOnce(result([{ count: 0 }]));
+      expect((await call()).status).toBe(200);
+    }
+  });
+
+  it("ne voit pas les données des villageois et ne modifie rien", async () => {
+    for (const call of [
+      () => users.GET(request("/x")),
+      () => user.GET(request("/x"), params("V-0001")),
+      () => product.PATCH(patch({ stock: 1 }), params("FS-0001")),
+    ]) {
+      asAnalyst();
+      expect((await call()).status).toBe(403);
+    }
   });
 });
 
