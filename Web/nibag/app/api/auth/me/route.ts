@@ -8,13 +8,15 @@ export async function GET() {
   if (!session) return NextResponse.json({ user: null }, { status: 401 });
 
   const { rows } = await db.query(
-    "SELECT user_id, email, first_name, last_name, declared_diets, declared_allergens, favorite_categories, role FROM flowshopper_users WHERE user_id = $1",
+    `SELECT u.user_id, u.email, u.first_name, u.last_name, u.declared_diets, u.declared_allergens, u.favorite_categories, u.role,
+       c.personalization, c.analytics
+     FROM flowshopper_users u LEFT JOIN consents c ON c.user_id = u.user_id WHERE u.user_id = $1`,
     [session.userId],
   );
   const user = rows[0];
   if (!user) return NextResponse.json({ user: null }, { status: 401 });
 
   return NextResponse.json({
-    user: { id: user.user_id, email: user.email, firstName: user.first_name, lastName: user.last_name, declaredDiets: user.declared_diets, declaredAllergens: user.declared_allergens, favoriteCategories: user.favorite_categories, isAdmin: user.role !== "villageois", role: user.role },
+    user: { id: user.user_id, email: user.email, firstName: user.first_name, lastName: user.last_name, declaredDiets: user.declared_diets, declaredAllergens: user.declared_allergens, favoriteCategories: user.favorite_categories, isAdmin: user.role !== "villageois", role: user.role, consents: user.personalization === null ? null : { personalization: user.personalization, analytics: user.analytics } },
   });
 }

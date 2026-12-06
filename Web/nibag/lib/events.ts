@@ -5,6 +5,11 @@ const RECO_TYPES = ["reco_shown", "reco_clicked", "reco_added", "reco_dismissed"
 const BEHAVIOR_TYPES = ["product_viewed", "added_to_cart", "search"];
 const ANALYTICS_TYPES = ["feature_used"];
 
+export const TYPES_BY_CONSENT = {
+  personalization: [...RECO_TYPES, ...BEHAVIOR_TYPES],
+  analytics: ANALYTICS_TYPES,
+};
+
 export type IncomingEvent = { type?: unknown; feature?: unknown; product_id?: unknown };
 export type Consent = { personalization: boolean; analytics: boolean };
 

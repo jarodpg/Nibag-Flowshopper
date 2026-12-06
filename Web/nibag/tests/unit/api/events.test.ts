@@ -4,7 +4,7 @@ import { contractError, requiredConsent } from "@/lib/events";
 
 vi.mock("@/lib/db", () => ({ db: dbMock }));
 vi.mock("@/lib/session", () => sessionMock);
-const relayMock = { relayEvents: vi.fn() };
+const relayMock = { relayEvents: vi.fn(), purgeOldEvents: vi.fn() };
 vi.mock("@/lib/relay", () => relayMock);
 vi.mock("@/lib/reco", () => ({ recoStatus: async () => "disponible" }));
 vi.mock("next/server", async (original) => ({
@@ -67,6 +67,7 @@ describe("POST /api/events", () => {
     dbMock.query.mockResolvedValueOnce(result([{ personalization: false, analytics: true }]));
     expect(await (await collect(batch([shown, used]))).json()).toEqual({ stored: 1, skipped: 1 });
     expect(inserted()).toEqual([{ type: "feature_used", feature: "search", product_id: null, status: "pending", error: null }]);
+    expect(relayMock.purgeOldEvents).toHaveBeenCalled();
     expect(relayMock.relayEvents).toHaveBeenCalled();
   });
 

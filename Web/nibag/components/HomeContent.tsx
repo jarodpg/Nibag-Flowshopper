@@ -23,8 +23,9 @@ export default function HomeContent() {
   const category = params.get("category");
   const page = Number(params.get("page")) || 1;
   const isList = q !== null || category !== null;
-  // ?preferences=1 dans l'adresse juste après l'inscription -> on ouvre la pop-up
-  const showPreferences = params.get("preferences") !== null;
+  // ?preferences=1 juste après l'inscription, ou villageois connecté qui n'a jamais fait ses choix -> on ouvre la pop-up
+  const [neverAsked, setNeverAsked] = useState(false);
+  const showPreferences = params.get("preferences") !== null || neverAsked;
 
   const [categories, setCategories] = useState<string[]>([]);
   const [items, setItems] = useState<Product[]>([]);
@@ -33,6 +34,10 @@ export default function HomeContent() {
 
   useEffect(() => {
     fetch("/api/categories").then((r) => r.json()).then(setCategories);
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setNeverAsked(Boolean(data?.user) && data.user.consents === null))
+      .catch(() => setNeverAsked(false));
   }, []);
 
   // Recharge la liste à chaque changement de l'adresse
@@ -81,7 +86,14 @@ export default function HomeContent() {
       </main>
 
       {/* en fermant la pop-up on enlève ?preferences=1 de l'adresse */}
-      {showPreferences && <PreferencesPopup onClose={() => router.replace("/")} />}
+      {showPreferences && (
+        <PreferencesPopup
+          onClose={() => {
+            setNeverAsked(false);
+            if (params.has("preferences")) router.replace("/");
+          }}
+        />
+      )}
     </div>
   );
 }

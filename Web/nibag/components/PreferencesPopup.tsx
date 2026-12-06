@@ -1,99 +1,66 @@
 "use client";
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { ConsentFields, PreferenceFields, readForm, saveConsents, savePreferences } from "@/components/PrivacyFields";
 
-// les choix possibles : [valeur dans la db, texte affiché]
-const DIETS = [
-  ["vegetarian", "Végétarien"],
-  ["vegan", "Vegan"],
-  ["gluten_free", "Sans gluten"],
-];
-const ALLERGENS = [
-  ["gluten", "Gluten"],
-  ["milk", "Lait"],
-  ["eggs", "Œufs"],
-  ["nuts", "Fruits à coque"],
-  ["peanuts", "Arachides"],
-  ["soy", "Soja"],
-  ["fish", "Poisson"],
-  ["crustaceans", "Crustacés"],
-  ["sesame", "Sésame"],
-];
-const CATEGORIES = [
-  ["Fruits & Vegetables", "Fruits & légumes"],
-  ["Meat & Fish", "Viande & poisson"],
-  ["Dairy & Eggs", "Produits laitiers & œufs"],
-  ["Bakery", "Boulangerie"],
-  ["Pantry", "Épicerie"],
-  ["Frozen", "Surgelés"],
-  ["Snacks & Sweets", "Snacks & sucreries"],
-  ["Juices & Smoothies", "Jus & smoothies"],
-  ["Water & Soft Drinks", "Eaux & sodas"],
-];
-
-// affiche un titre et ses cases à cocher
-// name = le nom de la liste quand on lit le formulaire (diets, allergens ou categories)
-function group(title: string, name: string, list: string[][]) {
-  return (
-    <div className="mb-6">
-      <p className="text-sm font-semibold text-[#0F3D2E] mb-3">{title}</p>
-      <div className="flex flex-wrap gap-2">
-        {list.map(([value, label]) => (
-          // la case est cachée, c'est le label qui fait le bouton (vert quand la case est cochée)
-          <label
-            key={value}
-            className="px-4 py-2 rounded-full border border-gray-300 text-sm font-medium text-[#0F3D2E] cursor-pointer has-checked:bg-[#0F3D2E] has-checked:text-white"
-          >
-            <input type="checkbox" name={name} value={value} className="sr-only" />
-            {label}
-          </label>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// onClose est appelé quand l'utilisateur a fini
 export default function PreferencesPopup({ onClose }: { onClose: () => void }) {
-  // bouton enregistrer : on lit les cases cochées et on les envoie à l'api
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const { consents, preferences } = readForm(event.currentTarget);
+    await Promise.all([saveConsents(consents), savePreferences(preferences)]);
+    onClose();
+  }
 
-    await fetch("/api/auth/preferences", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        diets: form.getAll("diets"),
-        allergens: form.getAll("allergens"),
-        categories: form.getAll("categories"),
-      }),
-    });
+  async function refuseAll() {
+    await saveConsents({ personalization: false, analytics: false });
     onClose();
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <form onSubmit={save} className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-8">
-        <h2 className="font-[family-name:var(--font-bricolage)] font-extrabold text-3xl text-[#0F3D2E] mb-6">
-          Vos préférences
+    <dialog
+      ref={dialog}
+      aria-labelledby="first-visit-title"
+      onCancel={onClose}
+      className="m-auto w-[calc(100%-2rem)] max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-8 text-[#1C2420] backdrop:bg-black/50"
+    >
+      <form onSubmit={save}>
+        <h2 id="first-visit-title" className="font-[family-name:var(--font-bricolage)] font-extrabold text-3xl text-[#0F3D2E] mb-2">
+          Bienvenue sur nibag
         </h2>
+        <p className="text-[#3F4A44] mb-6">
+          Rien n&apos;est coché : vous choisissez ce que vous partagez. Plus de détails dans la{" "}
+          <Link href="/confidentialite" className="underline text-[#0F3D2E] font-medium">
+            politique de confidentialité
+          </Link>
+          .
+        </p>
 
-        {group("Régime alimentaire", "diets", DIETS)}
-        {group("Allergènes", "allergens", ALLERGENS)}
-        {group("Rayons préférés", "categories", CATEGORIES)}
+        <ConsentFields />
+        <h3 className="font-semibold text-lg text-[#0F3D2E] mb-1">Vos préférences (facultatif)</h3>
+        <p className="text-sm text-[#3F4A44] mb-4">Seul ce que vous cochez est utilisé, nous ne devinons rien.</p>
+        <PreferenceFields />
 
-        <div className="flex gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
           <button
             type="button"
-            onClick={onClose}
-            className="flex-1 py-3.5 rounded-full border border-gray-300 text-[#0F3D2E] font-semibold cursor-pointer"
+            onClick={refuseAll}
+            className="flex-1 py-3.5 min-h-11 rounded-full border-[1.5px] border-[#0F3D2E] text-[#0F3D2E] font-semibold cursor-pointer"
           >
-            Passer
+            Continuer sans rien partager
           </button>
-          <button type="submit" className="flex-1 py-3.5 rounded-full bg-[#0F3D2E] text-white font-semibold cursor-pointer">
-            Enregistrer
+          <button type="submit" className="flex-1 py-3.5 min-h-11 rounded-full bg-[#0F3D2E] text-white font-semibold cursor-pointer">
+            Enregistrer mes choix
           </button>
         </div>
       </form>
-    </div>
+    </dialog>
   );
 }

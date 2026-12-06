@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 
 const BATCH = 200;
+const RETENTION = "13 months";
 
 type Row = { id: number };
 
@@ -18,6 +19,10 @@ async function send(base: string, events: Row[]): Promise<{ status: string; erro
   } catch {
     return { status: "failed", error: "service de recommandation injoignable" };
   }
+}
+
+export async function purgeOldEvents() {
+  await db.query("DELETE FROM events WHERE created_at < now() - $1::interval", [RETENTION]);
 }
 
 export async function relayEvents() {

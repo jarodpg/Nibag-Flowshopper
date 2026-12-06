@@ -23,3 +23,17 @@ export async function recoStatus() {
     return "injoignable";
   }
 }
+
+export async function eraseVillager(userId: string) {
+  const base = process.env.RECO_API_URL;
+  if (!base) return false;
+  try {
+    const res = await fetch(`${base}/users/${encodeURIComponent(userId)}`, {
+      method: "DELETE",
+      signal: AbortSignal.timeout(3000),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
