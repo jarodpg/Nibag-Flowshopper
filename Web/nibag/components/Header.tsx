@@ -3,8 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaSearch, FaUser } from "react-icons/fa";
+import { FaSearch, FaShoppingCart, FaUser } from "react-icons/fa";
 import { titleFont } from "@/lib/categoryColors";
+import { useCart } from "@/components/CartContext";
 
 type Props = {
   categories: string[];
@@ -20,6 +21,8 @@ export default function Header({ categories, activeCategory }: Props) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [user, setUser] = useState<User | null>(null);
+  // le panier, pour afficher le nombre d'articles sur l'icône
+  const { cart } = useCart();
 
   // Utilisateur connecté 
   useEffect(() => {
@@ -67,6 +70,20 @@ export default function Header({ categories, activeCategory }: Props) {
             <FaUser /> Se connecter
           </Link>
         )}
+
+        {/* icône du panier avec le nombre d'articles (badge caché si panier vide) */}
+        <Link
+          href="/panier"
+          aria-label={`Panier, ${cart.count} article(s)`}
+          className="relative flex items-center justify-center rounded-full text-[#0F3D2E] min-h-11 min-w-11 hover:bg-[#EEF3EF]"
+        >
+          <FaShoppingCart className="text-2xl" />
+          {cart.count > 0 && (
+            <span className="absolute -top-1 -right-1 rounded-full bg-[#F28C28] text-white text-xs font-bold min-w-5 h-5 px-1 flex items-center justify-center">
+              {cart.count}
+            </span>
+          )}
+        </Link>
       </div>
 
       {/* Rayons */}
