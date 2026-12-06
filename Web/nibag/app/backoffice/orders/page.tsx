@@ -2,14 +2,18 @@
 
 import { List, ShowButton, useTable } from "@refinedev/antd";
 import { Table } from "antd";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 
 export default function OrdersListPage() {
-  const { tableProps } = useTable({
+  const { tableProps, tableQuery } = useTable({
     resource: "orders",
   });
 
+  const live = useLiveRefresh(tableQuery.refetch);
+
   return (
     <List title="Commandes">
+      <div role="status" aria-live="polite">{live}</div>
       {/* une ligne = un produit d'une commande : order_id seul n'est pas unique */}
       <Table {...tableProps} rowKey={(r) => `${r.order_id}-${r.product_id}`}>
         <Table.Column dataIndex="order_number" title="N° Commande" sorter />
