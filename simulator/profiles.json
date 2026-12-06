@@ -67,6 +67,10 @@
         "type": "search"
       },
       {
+        "type": "reco_shown",
+        "feature": "search"
+      },
+      {
         "type": "product_viewed"
       },
       {
