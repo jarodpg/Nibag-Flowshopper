@@ -56,6 +56,7 @@ Le parcours de référence doit marcher **avec et sans** les recommandations : c
 | `IA/Documentation/` | Une doc par feature de recommandation, avec la comparaison des approches | IA |
 | `Data/` | Les CSV fournis : catalogue (896 produits), villageois (1 000), historique d'achats (421 220 lignes) | Commun |
 | `db/` | Les scripts qui créent et remplissent la base PostgreSQL au premier démarrage | Web |
+| `simulator/` | Le simulateur de trafic : des villageois fictifs qui visitent la boutique | Web |
 | `docker-compose.yml` | Lance tout le projet : base, site, API IA, relais Stripe | Commun |
 | `.github/workflows/ci.yml` | L'intégration continue (lint, tests, couverture, build, tests end-to-end) | Web |
 | `.env.example` | Le modèle du fichier de configuration | Commun |
@@ -301,7 +302,7 @@ docker compose down                         # tout arrêter (les données sont g
 | Relais des webhooks Stripe | `docker compose up -d stripe` | Pas de port : il transmet à `web:3000/api/webhooks/stripe` |
 | Interface de la base (Adminer) | `docker compose --profile tools up -d adminer` | http://localhost:8080 (serveur `db`, identifiants du `.env`) |
 | Mock de l'API IA | `docker compose --profile mock up -d ai-mock` | http://localhost:4010 — **pas encore fonctionnel** : le contrat `contract/openapi.yaml` qu'il sert n'existe pas encore |
-| Simulateur de trafic | — | **Pas encore développé** |
+| Simulateur de trafic | `python3 simulator/simulate.py` (Python 3, rien à installer, le site doit tourner) | Visite http://localhost:3000. Autre adresse : `--url` ou `SITE_URL` |
 
 ### Développer sans Docker
 
@@ -374,7 +375,7 @@ La CI lance ces vérifications à chaque pull request et à chaque push sur `mai
 | [`Documentation/PRIVACY.md`](Documentation/PRIVACY.md) | Registre des données et conformité RGPD | ✅ |
 | [`Documentation/PAYMENT.md`](Documentation/PAYMENT.md) | Paiement Stripe et webhooks | ✅ |
 | [`Documentation/INSTRUMENTATION.md`](Documentation/INSTRUMENTATION.md) | Événements mesurés et indicateurs du back-office | ✅ |
-| `SIMULATOR.md` | Simulateur de trafic | À rédiger |
+| [`SIMULATOR.md`](SIMULATOR.md) | Simulateur de trafic : lancement, déroulement d'une visite, profils | ✅ |
 
 ---
 
@@ -382,6 +383,6 @@ La CI lance ces vérifications à chaque pull request et à chaque push sur `mai
 
 | Membre | Équipe | Parties principales |
 | --- | --- | --- |
-| **Louis Zoonekynd** (LZ) | Web | Connexion et comptes, back-office (les 6 vues, rôles, temps réel), paiement Stripe et webhooks, envoi des événements à l'IA, données personnelles (consentements, « Mes données »), base de données et Docker, tests et CI |
+| **Louis Zoonekynd** (LZ) | Web | Connexion et comptes, back-office (les 6 vues, rôles, temps réel), paiement Stripe et webhooks, envoi des événements à l'IA, simulateur de trafic, données personnelles (consentements, « Mes données »), base de données et Docker, tests et CI |
 | **Jarod Putman-Grain** (JPG) | Web et IA | Panier (API, contexte partagé, page panier), WebSocket du panier, pop-up des préférences, notebooks cold start et populaires/habituels, documentation (README, architecture, tests) |
 | **Gabin Hannier** (GH) | IA | Notebooks Buy it again, produits similaires, recommandé pour vous et préparation des données, API de recommandation FastAPI |
