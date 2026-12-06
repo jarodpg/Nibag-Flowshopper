@@ -39,7 +39,9 @@ describe("ProductDetail", () => {
 
   it("signale une rupture de stock", () => {
     render(<ProductDetail product={{ ...product, stock: 0 }} formats={[]} color={color} />);
-    expect(screen.getByText("Rupture de stock")).toBeTruthy();
+   
+    expect(screen.getAllByText("Rupture de stock")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: /Rupture de stock/ }).hasAttribute("disabled")).toBe(true);
   });
 
   it("propose les autres formats, le format affiché étant marqué", () => {

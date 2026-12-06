@@ -13,3 +13,15 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => searchParams.value,
   useParams: () => ({}),
 }));
+
+export const cart = {
+  value: { items: [], count: 0, total: 0 },
+  add: vi.fn(async () => null),
+  setQty: vi.fn(async () => null),
+  remove: vi.fn(async () => null),
+};
+
+vi.mock("@/components/CartContext", () => ({
+  CartProvider: ({ children }: { children: React.ReactNode }) => children,
+  useCart: () => ({ cart: cart.value, add: cart.add, setQty: cart.setQty, remove: cart.remove }),
+}));
