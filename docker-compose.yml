@@ -27,6 +27,14 @@ services:
       db:
         condition: service_healthy
 
+  stripe:
+    image: stripe/stripe-cli
+    command: listen --events checkout.session.completed --forward-to web:3000/api/webhooks/stripe
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY}
+    depends_on:
+      - web
+
   ai-mock:
     image: stoplight/prism:5
     profiles: ["mock"]
