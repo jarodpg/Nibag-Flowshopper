@@ -96,7 +96,7 @@ jobs:
         run: docker exec -i ${{ job.services.postgres.id }} psql -U test -d test -v ON_ERROR_STOP=1 < tests/fixtures/ci-seed.sql
 
       - name: Installer le navigateur de Playwright
-        run: npx playwright install chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Build
         run: npm run build

@@ -5,7 +5,7 @@
 // Le nombre d'avertissements autorisés (script "complexity" de package.json) ne doit que baisser.
 import base from "../eslint.config.mjs";
 
-export default [
+const config = [
   ...base,
   {
     files: ["app/**/*.{ts,tsx,js,jsx}", "components/**/*.{ts,tsx,js,jsx}", "lib/**/*.{ts,tsx}"],
@@ -15,3 +15,5 @@ export default [
     },
   },
 ];
+
+export default config;
