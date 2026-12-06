@@ -1,0 +1,146 @@
+name: CI
+
+# Reprise de la CI de Code Wash : runner self-hosted d'Epitech, Node 22, npm ci, lint, complexité, tests, build.
+# Ajouts pour le sujet : tests end-to-end (ordinateur + téléphone) avec contrôle d'accessibilité,
+# couverture minimale de 60 %, et tests de l'équipe IA (pytest) dès qu'ils existent.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Site — lint, complexité, tests unitaires, build
+    runs-on: self-hosted
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: Web/nibag
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v5
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Web/nibag/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Complexité
+        run: npm run complexity
+
+      - name: Tests unitaires et couverture (60 % minimum)
+        run: npm test
+
+      - name: Publier le rapport de couverture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: couverture
+          path: Web/nibag/coverage/
+          retention-days: 7
+
+      - name: Build
+        run: npm run build
+
+  e2e:
+    name: Site — tests end-to-end (ordinateur + téléphone, accessibilité)
+    runs-on: self-hosted
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Web/nibag
+    # Base PostgreSQL jetable, remplie avec tests/fixtures/ci-seed.sql
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432 # port choisi par Docker : pas de conflit avec les autres jobs du runner partagé
+        options: >-
+          --health-cmd "pg_isready -U test"
+          --health-interval 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://test:test@localhost:${{ job.services.postgres.ports['5432'] }}/test
+      SESSION_SECRET: secret-de-test-pour-la-ci
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v5
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Web/nibag/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Remplir la base de test
+        run: docker exec -i ${{ job.services.postgres.id }} psql -U test -d test -v ON_ERROR_STOP=1 < tests/fixtures/ci-seed.sql
+
+      - name: Installer le navigateur de Playwright
+        run: npx playwright install chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Tests end-to-end
+        run: npm run test:e2e
+
+      - name: Publier le rapport Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-playwright
+          path: |
+            Web/nibag/playwright-report/
+            Web/nibag/test-results/
+          retention-days: 7
+
+  ia:
+    name: IA — tests pytest
+    runs-on: self-hosted
+    timeout-minutes: 20
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v5
+
+      # Le dossier IA/ ne contient encore que des notebooks : le job se lance dès que IA/tests/ existe
+      - name: Chercher les tests de l'équipe IA
+        id: tests
+        run: |
+          if [ -d IA/tests ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "present=false" >> "$GITHUB_OUTPUT"; echo "Pas encore de tests dans IA/tests/ : rien à lancer"; fi
+
+      - name: Installer Python
+        if: steps.tests.outputs.present == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        if: steps.tests.outputs.present == 'true'
+        run: |
+          python -m pip install --upgrade pip pytest
+          if [ -f IA/requirements.txt ]; then pip install -r IA/requirements.txt; fi
+
+      - name: Tests (filtre allergènes, cold start…)
+        if: steps.tests.outputs.present == 'true'
+        run: python -m pytest IA/tests -v
