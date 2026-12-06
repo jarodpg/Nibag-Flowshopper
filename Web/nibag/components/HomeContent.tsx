@@ -9,6 +9,10 @@ import ProductList from "@/components/ProductList";
 import Pagination from "@/components/Pagination";
 import { Product } from "@/components/ProductCard";
 import PreferencesPopup from "@/components/PreferencesPopup";
+import RecommendedForYou from "@/components/IA_recommandation/recommended_fy";
+import BuyItAgain from "@/components/IA_recommandation/buy_it_again";
+
+
 
 // Contenu de la page d'accueil. Tout se lit dans l'adresse :
 //   /                       -> accueil
@@ -68,6 +72,8 @@ export default function HomeContent() {
           <div className="flex flex-col gap-10">
             <Hero firstCategory={categories[0]} onAllProducts={() => router.push("/?q=")} onCategory={openCategory} />
             <CategoryGrid categories={categories} onCategory={openCategory} />
+            <BuyItAgain/>
+            <RecommendedForYou/>
             <Avantages />
           </div>
         )}
