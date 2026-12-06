@@ -1,0 +1,314 @@
+{
+  "resetti": {
+    "consents": {
+      "personalization": true,
+      "analytics": true
+    },
+    "search": "",
+    "steps": [
+      {
+        "type": "reco_shown",
+        "feature": "trending"
+      },
+      {
+        "type": "reco_added",
+        "feature": "trending",
+        "cart": true
+      },
+      {
+        "type": "feature_used",
+        "feature": "checkout"
+      }
+    ]
+  },
+  "gulliver": {
+    "consents": {
+      "personalization": true,
+      "analytics": false
+    },
+    "search": "",
+    "steps": [
+      {
+        "type": "reco_shown",
+        "feature": "usual"
+      },
+      {
+        "type": "reco_added",
+        "feature": "usual",
+        "cart": true
+      },
+      {
+        "type": "reco_shown",
+        "feature": "buy_again"
+      },
+      {
+        "type": "reco_added",
+        "feature": "buy_again",
+        "cart": true
+      },
+      {
+        "type": "feature_used",
+        "feature": "reorder"
+      }
+    ]
+  },
+  "tortimer": {
+    "consents": {
+      "personalization": true,
+      "analytics": true
+    },
+    "search": "bread",
+    "steps": [
+      {
+        "type": "feature_used",
+        "feature": "search"
+      },
+      {
+        "type": "search"
+      },
+      {
+        "type": "reco_shown",
+        "feature": "search"
+      },
+      {
+        "type": "product_viewed"
+      },
+      {
+        "type": "reco_shown",
+        "feature": "similar"
+      },
+      {
+        "type": "reco_dismissed",
+        "feature": "similar",
+        "chance": 0.7
+      },
+      {
+        "type": "added_to_cart",
+        "cart": true,
+        "chance": 0.5
+      }
+    ]
+  },
+  "kk": {
+    "consents": {
+      "personalization": true,
+      "analytics": true
+    },
+    "search": "milk",
+    "steps": [
+      {
+        "type": "feature_used",
+        "feature": "preferences"
+      },
+      {
+        "type": "feature_used",
+        "feature": "search"
+      },
+      {
+        "type": "search"
+      },
+      {
+        "type": "product_viewed"
+      },
+      {
+        "type": "added_to_cart",
+        "cart": true
+      }
+    ]
+  },
+  "blathers": {
+    "consents": {
+      "personalization": true,
+      "analytics": false
+    },
+    "search": "",
+    "steps": [
+      {
+        "type": "reco_shown",
+        "feature": "for_you"
+      },
+      {
+        "type": "reco_clicked",
+        "feature": "for_you"
+      },
+      {
+        "type": "product_viewed"
+      },
+      {
+        "type": "reco_added",
+        "feature": "for_you",
+        "cart": true,
+        "chance": 0.6
+      }
+    ]
+  },
+  "prudent": {
+    "consents": {
+      "personalization": false,
+      "analytics": false
+    },
+    "search": "apple",
+    "steps": [
+      {
+        "type": "feature_used",
+        "feature": "search"
+      },
+      {
+        "type": "product_viewed"
+      },
+      {
+        "type": "added_to_cart",
+        "cart": true
+      }
+    ]
+  },
+  "hors_contrat": {
+    "consents": {
+      "personalization": true,
+      "analytics": true
+    },
+    "search": "",
+    "steps": [
+      {
+        "type": "reco_shown",
+        "feature": "inconnue"
+      },
+      {
+        "type": "reco_clicked",
+        "feature": "similar",
+        "no_product": true
+      },
+      {
+        "type": "feature_used",
+        "feature": "inconnue"
+      }
+    ]
+  },
+  "villageois": {
+    "consents": {
+      "personalization": true,
+      "analytics": true
+    },
+    "search": "",
+    "steps": [
+      {
+        "type": "feature_used",
+        "feature": "category"
+      },
+      {
+        "type": "product_viewed"
+      },
+      {
+        "type": "feature_used",
+        "feature": "product_page"
+      },
+      {
+        "type": "reco_shown",
+        "feature": "for_you"
+      },
+      {
+        "type": "reco_clicked",
+        "feature": "for_you",
+        "chance": 0.5
+      },
+      {
+        "type": "reco_shown",
+        "feature": "buy_again"
+      },
+      {
+        "type": "reco_added",
+        "feature": "buy_again",
+        "cart": true,
+        "chance": 0.5
+      },
+      {
+        "type": "feature_used",
+        "feature": "cart"
+      },
+      {
+        "type": "feature_used",
+        "feature": "my_data",
+        "chance": 0.2
+      }
+    ]
+  },
+  "nouveau": {
+    "consents": {
+      "personalization": true,
+      "analytics": true
+    },
+    "search": "",
+    "steps": [
+      {
+        "type": "feature_used",
+        "feature": "preferences"
+      },
+      {
+        "type": "reco_shown",
+        "feature": "cold_start"
+      },
+      {
+        "type": "reco_clicked",
+        "feature": "cold_start",
+        "chance": 0.6
+      },
+      {
+        "type": "reco_added",
+        "feature": "cold_start",
+        "cart": true,
+        "chance": 0.4
+      }
+    ]
+  },
+  "statistiques_seules": {
+    "consents": {
+      "personalization": false,
+      "analytics": true
+    },
+    "search": "water",
+    "steps": [
+      {
+        "type": "feature_used",
+        "feature": "search"
+      },
+      {
+        "type": "product_viewed"
+      },
+      {
+        "type": "feature_used",
+        "feature": "product_page"
+      },
+      {
+        "type": "added_to_cart",
+        "cart": true
+      }
+    ]
+  },
+  "rupture": {
+    "consents": {
+      "personalization": true,
+      "analytics": true
+    },
+    "search": "",
+    "steps": [
+      {
+        "type": "product_viewed"
+      },
+      {
+        "type": "reco_shown",
+        "feature": "replace"
+      },
+      {
+        "type": "reco_added",
+        "feature": "replace",
+        "cart": true,
+        "chance": 0.7
+      },
+      {
+        "type": "reco_dismissed",
+        "feature": "replace",
+        "chance": 0.3
+      }
+    ]
+  }
+}

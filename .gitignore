@@ -7,3 +7,4 @@ node_modules/
 .env
 Web/nibag/db/auth.sql
 Web/nibag/AGENTS.md
+simulator/__pycache__/
