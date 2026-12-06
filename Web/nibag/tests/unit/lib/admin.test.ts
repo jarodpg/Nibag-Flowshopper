@@ -4,7 +4,7 @@ import { dbMock, request, result, sessionMock } from "../helpers";
 vi.mock("@/lib/db", () => ({ db: dbMock }));
 vi.mock("@/lib/session", () => sessionMock);
 
-const { listParams, listResponse, requireAdmin } = await import("@/lib/admin");
+const { listParams, listResponse, requireAdmin, STAFF } = await import("@/lib/admin");
 
 beforeEach(() => vi.resetAllMocks());
 
@@ -53,7 +53,7 @@ describe("requireAdmin", () => {
 
   it("403 pour un utilisateur non admin", async () => {
     sessionMock.getSession.mockResolvedValue({ userId: "V-0001" });
-    dbMock.query.mockResolvedValue(result([{ is_admin: false }]));
+    dbMock.query.mockResolvedValue(result([{ role: "villageois" }]));
     expect((await requireAdmin())?.status).toBe(403);
   });
 
@@ -63,10 +63,17 @@ describe("requireAdmin", () => {
     expect((await requireAdmin())?.status).toBe(403);
   });
 
+  it("un analyste n'accède qu'aux routes ouvertes au personnel", async () => {
+    sessionMock.getSession.mockResolvedValue({ userId: "analyste-1" });
+    dbMock.query.mockResolvedValue(result([{ role: "analyste" }]));
+    expect((await requireAdmin())?.status).toBe(403);
+    expect(await requireAdmin(STAFF)).toBeNull();
+  });
+
   it("null (accès autorisé) pour un admin", async () => {
     sessionMock.getSession.mockResolvedValue({ userId: "admin-1" });
-    dbMock.query.mockResolvedValue(result([{ is_admin: true }]));
+    dbMock.query.mockResolvedValue(result([{ role: "admin" }]));
     expect(await requireAdmin()).toBeNull();
-    expect(dbMock.query).toHaveBeenCalledWith(expect.stringContaining("is_admin"), ["admin-1"]);
+    expect(dbMock.query).toHaveBeenCalledWith(expect.stringContaining("role"), ["admin-1"]);
   });
 });

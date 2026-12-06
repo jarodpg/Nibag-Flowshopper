@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const isVillagerId = /^V-\d+$/i.test(login);
 
   const { rows } = await db.query(
-    `SELECT user_id, email, password_hash, first_name, last_name, is_admin FROM flowshopper_users
+    `SELECT user_id, email, password_hash, first_name, last_name, role FROM flowshopper_users
      WHERE ${isVillagerId ? "user_id" : "email"} = $1`,
     [isVillagerId ? login.toUpperCase() : login.toLowerCase()],
   );
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
   // Compte legacy : villageois de l'historique, sans mot de passe -> connexion avec l'identifiant seul
   // (le sujet l'autorise : "a username without a password"). Un admin doit toujours donner son mot de passe.
-  const legacy = isVillagerId && user && !user.password_hash && !user.is_admin;
+  const legacy = isVillagerId && user && !user.password_hash && user.role === "villageois";
 
   // Si l'utilisateur n'existe pas ou que le mot de passe ne correspond pas on renvoie le meme message
   if (!legacy && (!user?.password_hash || !(await bcrypt.compare(String(password ?? ""), user.password_hash))))

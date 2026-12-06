@@ -15,7 +15,7 @@ beforeEach(() => vi.resetAllMocks());
 
 describe("POST /api/auth/login", () => {
   it("connecte un villageois legacy avec son identifiant seul", async () => {
-    dbMock.query.mockResolvedValue(result([{ user_id: "V-0322", password_hash: null, is_admin: false }]));
+    dbMock.query.mockResolvedValue(result([{ user_id: "V-0322", password_hash: null, role: "villageois" }]));
     const res = await login(request("/api/auth/login", { email: " v-0322 " }));
     expect(res.status).toBe(200);
     expect(dbMock.query).toHaveBeenCalledWith(expect.stringContaining("user_id = $1"), ["V-0322"]);
@@ -28,7 +28,7 @@ describe("POST /api/auth/login", () => {
   });
 
   it("exige le mot de passe d'un admin, même avec un identifiant", async () => {
-    dbMock.query.mockResolvedValue(result([{ user_id: "V-0001", password_hash: null, is_admin: true }]));
+    dbMock.query.mockResolvedValue(result([{ user_id: "V-0001", password_hash: null, role: "admin" }]));
     expect((await login(request("/api/auth/login", { email: "V-0001" }))).status).toBe(401);
   });
 
@@ -97,10 +97,10 @@ describe("GET /api/auth/me", () => {
   it("renvoie l'utilisateur connecté, sans son mot de passe", async () => {
     sessionMock.getSession.mockResolvedValue({ userId: "V-0322" });
     dbMock.query.mockResolvedValue(
-      result([{ user_id: "V-0322", email: null, first_name: null, declared_allergens: "gluten", is_admin: false }]),
+      result([{ user_id: "V-0322", email: null, first_name: null, declared_allergens: "gluten", role: "villageois" }]),
     );
     const { user } = await (await me()).json();
-    expect(user).toMatchObject({ id: "V-0322", declaredAllergens: "gluten", isAdmin: false });
+    expect(user).toMatchObject({ id: "V-0322", declaredAllergens: "gluten", isAdmin: false, role: "villageois" });
     expect(JSON.stringify(user)).not.toContain("password");
   });
 });

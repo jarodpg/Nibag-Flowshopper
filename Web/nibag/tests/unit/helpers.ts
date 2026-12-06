@@ -21,8 +21,8 @@ export const sessionMock = {
   deleteSession: vi.fn(),
 };
 
-// Session admin : 1er appel = getSession, 1re requête = vérification is_admin
+// Session admin : 1er appel = getSession, 1re requête = vérification du rôle
 export const asAdmin = (userId = "admin-1") => {
   sessionMock.getSession.mockResolvedValue({ userId });
-  dbMock.query.mockResolvedValueOnce(result([{ is_admin: true }]));
+  dbMock.query.mockResolvedValueOnce(result([{ role: "admin" }]));
 };

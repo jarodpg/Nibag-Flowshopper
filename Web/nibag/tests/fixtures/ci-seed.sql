@@ -17,7 +17,7 @@ CREATE TABLE flowshopper_catalog (
 CREATE TABLE flowshopper_users (
   user_id text, declared_diets text, declared_allergens text, favorite_categories text,
   email text UNIQUE, password_hash text, first_name text, last_name text,
-  is_admin boolean NOT NULL DEFAULT false
+  role text NOT NULL DEFAULT 'villageois' CHECK (role IN ('villageois', 'analyste', 'admin'))
 );
 
 CREATE TABLE cart_items (
@@ -31,6 +31,29 @@ CREATE TABLE IF NOT EXISTS public.stripe_events (
     event_id     text        PRIMARY KEY,
     processed_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS public.consents (
+    user_id         text        PRIMARY KEY,
+    personalization boolean     NOT NULL DEFAULT false,
+    analytics       boolean     NOT NULL DEFAULT false,
+    updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.events (
+    id         bigserial   PRIMARY KEY,
+    user_id    text,
+    session_id text        NOT NULL,
+    type       text        NOT NULL,
+    feature    text,
+    product_id text,
+    simulated  boolean     NOT NULL DEFAULT false,
+    status     text        NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'sent', 'rejected', 'failed')),
+    error      text,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS events_user_idx ON public.events (user_id);
+CREATE INDEX IF NOT EXISTS events_created_idx ON public.events (created_at);
 
 CREATE TABLE flowshopper_orders (
   order_id text, user_id text, order_number bigint, order_date date, product_id text, quantity bigint
@@ -51,8 +74,8 @@ INSERT INTO flowshopper_users (user_id, declared_allergens, favorite_categories)
   ('V-0001', NULL, 'Bakery'),
   ('V-0002', NULL, NULL),
   ('V-0322', 'gluten', NULL);
-INSERT INTO flowshopper_users (user_id, email, password_hash, first_name, last_name, is_admin) VALUES
-  ('admin-test', 'admin@nibag.test', '$2b$10$GUPD1gHMJOHpn4MJnprCEe0f4y2j2LwNMrI7mpQ.W9UuVPNnNpPdu', 'Admin', 'Test', true);
+INSERT INTO flowshopper_users (user_id, email, password_hash, first_name, last_name, role) VALUES
+  ('admin-test', 'admin@nibag.test', '$2b$10$GUPD1gHMJOHpn4MJnprCEe0f4y2j2LwNMrI7mpQ.W9UuVPNnNpPdu', 'Admin', 'Test', 'admin');
 
 INSERT INTO flowshopper_orders VALUES
   ('O-000001', 'V-0001', 1, '2026-01-05', 'FS-0001', 2),

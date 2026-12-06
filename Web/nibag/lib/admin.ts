@@ -2,18 +2,20 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getSession } from "@/lib/session";
 
+export const STAFF = ["analyste", "admin"];
+
 // À appeler au début de chaque route /api/bo/* :
 //   const denied = await requireAdmin(); if (denied) return denied;
-// Renvoie une réponse d'erreur (401 ou 403) si l'utilisateur n'est pas admin, sinon null.
-// is_admin est relu en base à chaque requête : retirer les droits a un effet immédiat.
-export async function requireAdmin() {
+// Renvoie une réponse d'erreur (401 ou 403) si le rôle n'est pas autorisé, sinon null.
+// le rôle est relu en base à chaque requête : retirer les droits a un effet immédiat.
+export async function requireAdmin(roles: string[] = ["admin"]) {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Non connecté" }, { status: 401 });
   }
 
-  const { rows } = await db.query("SELECT is_admin FROM flowshopper_users WHERE user_id = $1", [session.userId]);
-  if (!rows[0]?.is_admin) {
+  const { rows } = await db.query("SELECT role FROM flowshopper_users WHERE user_id = $1", [session.userId]);
+  if (!roles.includes(rows[0]?.role)) {
     return NextResponse.json({ error: "Accès interdit" }, { status: 403 });
   }
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, STAFF } from "@/lib/admin";
 
 // En dessous de ce stock, le produit apparaît dans les alertes
 const LOW_STOCK = 10;
@@ -10,10 +10,10 @@ const SALES = "flowshopper_orders o JOIN flowshopper_catalog c ON c.id = o.produ
 
 // GET /api/bo/stats -> tous les KPI du tableau de bord
 export async function GET() {
-  const denied = await requireAdmin();
+  const denied = await requireAdmin(STAFF);
   if (denied) return denied;
 
-  const [totals, customers, byMonth, topProducts, lowStock] = await Promise.all([
+  const [totals, customers, byMonth, topProducts, lowStock, worstProducts] = await Promise.all([
     db.query(
       `SELECT count(DISTINCT o.order_id)::int AS orders, coalesce(sum(o.quantity * c.price_bells), 0)::float8 AS revenue
        FROM ${SALES}`
@@ -32,6 +32,11 @@ export async function GET() {
       "SELECT id, name, category, stock FROM flowshopper_catalog WHERE stock < $1 ORDER BY stock, name",
       [LOW_STOCK]
     ),
+    db.query(
+      `SELECT c.id, c.name, coalesce(sum(o.quantity), 0)::int AS sold
+       FROM flowshopper_catalog c LEFT JOIN flowshopper_orders o ON o.product_id = c.id
+       GROUP BY c.id, c.name ORDER BY sold, c.name LIMIT 10`
+    ),
   ]);
 
   return NextResponse.json({
@@ -40,6 +45,7 @@ export async function GET() {
     customers: customers.rows[0].customers,
     byMonth: byMonth.rows,
     topProducts: topProducts.rows,
+    worstProducts: worstProducts.rows,
     lowStock: lowStock.rows,
     lowStockThreshold: LOW_STOCK,
   });

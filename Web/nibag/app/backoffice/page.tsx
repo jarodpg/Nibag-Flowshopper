@@ -1,6 +1,7 @@
 "use client";
 
 import { useCustom } from "@refinedev/core";
+import { useLiveRefresh } from "@/lib/useLiveRefresh";
 import { Card, Col, Row, Statistic, Table, Tag } from "antd";
 import { BellOutlined } from "@ant-design/icons";
 
@@ -10,6 +11,7 @@ type Stats = {
   customers: number;
   byMonth: { month: string; orders: number; revenue: number }[];
   topProducts: { id: string; name: string; sold: number }[];
+  worstProducts: { id: string; name: string; sold: number }[];
   lowStock: { id: string; name: string; category: string; stock: number }[];
   lowStockThreshold: number;
 };
@@ -18,11 +20,13 @@ type Stats = {
 export default function DashboardPage() {
   const { query, result } = useCustom<Stats>({ url: "/api/bo/stats", method: "get" });
   const stats = result.data;
+  const live = useLiveRefresh(query.refetch);
 
   if (query.isLoading || !stats) return <Card loading />;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <div role="status" aria-live="polite">{live}</div>
       <Row gutter={16}>
         <Col span={8}>
           <Card><Statistic title="Commandes" value={stats.orders} /></Card>
@@ -63,6 +67,25 @@ export default function DashboardPage() {
             <Table dataSource={stats.topProducts} rowKey="id" size="small" pagination={false}>
               <Table.Column dataIndex="name" title="Produit" />
               <Table.Column dataIndex="sold" title="Quantité vendue" />
+            </Table>
+          </Card>
+        </Col>
+      </Row>
+
+      <Row gutter={16}>
+        <Col span={12}>
+          <Card title="10 produits les moins vendus">
+            <Table dataSource={stats.worstProducts} rowKey="id" size="small" pagination={false}>
+              <Table.Column dataIndex="name" title="Produit" />
+              <Table.Column dataIndex="sold" title="Quantité vendue" />
+            </Table>
+          </Card>
+        </Col>
+        <Col span={12}>
+          <Card title="Signalés en rupture au système de recommandation">
+            <Table dataSource={stats.lowStock.filter((p) => p.stock === 0)} rowKey="id" size="small" pagination={{ pageSize: 5 }}>
+              <Table.Column dataIndex="id" title="Id" />
+              <Table.Column dataIndex="name" title="Produit" />
             </Table>
           </Card>
         </Col>

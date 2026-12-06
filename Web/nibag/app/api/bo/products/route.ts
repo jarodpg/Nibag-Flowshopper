@@ -1,9 +1,9 @@
 import { db } from "@/lib/db";
-import { listParams, listResponse, requireAdmin } from "@/lib/admin";
+import { listParams, listResponse, requireAdmin, STAFF } from "@/lib/admin";
 
 // GET /api/bo/products?q=baguette&_start=0&_end=10&_sort=stock&_order=asc
 export async function GET(req: Request) {
-  const denied = await requireAdmin();
+  const denied = await requireAdmin(STAFF);
   if (denied) return denied;
 
   const { start, limit, sort, order, q } = listParams(req, ["name", "category", "price_bells", "stock"], "ASC");

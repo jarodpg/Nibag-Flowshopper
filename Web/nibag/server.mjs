@@ -11,6 +11,7 @@ const key = new TextEncoder().encode(process.env.SESSION_SECRET);
 
 // liste des connexions pour chaque user, ses onglets ouverts
 const clients = new Map();
+const backoffice = new Set();
 
 // renvoie l'id du user grâce au cookie "session", ou null si pas connecté
 async function getUserId(req) {
@@ -59,6 +60,15 @@ const server = createServer((req, res) => {
     });
   }
 
+  if (req.method !== "GET" && (req.url.startsWith("/api/webhooks") || req.url.startsWith("/api/bo"))) {
+    res.on("finish", () => {
+      if (res.statusCode !== 200) return;
+      for (const ws of backoffice) {
+        ws.send("refresh");
+      }
+    });
+  }
+
   // next s'occupe de la requête comme d'habitude
   handle(req, res);
 });
@@ -68,6 +78,19 @@ const wss = new WebSocketServer({ noServer: true });
 
 // un navigateur veut ouvrir un websocket cest définit par upgrade
 server.on("upgrade", async (req, socket, head) => {
+  if (req.url.startsWith("/ws/bo")) {
+    if (!(await getUserId(req))) {
+      socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      backoffice.add(ws);
+      ws.on("close", () => backoffice.delete(ws));
+    });
+    return;
+  }
+
   // si c'est pas pour le panier on laisse next gérer
   if (!req.url.startsWith("/ws/basket")) return;
 

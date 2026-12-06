@@ -27,7 +27,7 @@ describe("toutes les routes /api/bo refusent un non-admin", () => {
     ["products/[id] PATCH", () => product.PATCH(patch({ stock: 1 }), params("FS-0001"))],
     ["users", () => users.GET(request("/x"))],
     ["users/[id] GET", () => user.GET(request("/x"), params("V-0001"))],
-    ["users/[id] PATCH", () => user.PATCH(patch({ is_admin: true }), params("V-0001"))],
+    ["users/[id] PATCH", () => user.PATCH(patch({ role: "admin" }), params("V-0001"))],
     ["stats", () => stats.GET()],
   ];
 
@@ -39,7 +39,7 @@ describe("toutes les routes /api/bo refusent un non-admin", () => {
 
   it.each(calls)("%s : 403 pour un villageois", async (_, call) => {
     sessionMock.getSession.mockResolvedValue({ userId: "V-0001" });
-    dbMock.query.mockResolvedValue(result([{ is_admin: false }]));
+    dbMock.query.mockResolvedValue(result([{ role: "villageois" }]));
     expect((await call()).status).toBe(403);
     expect(dbMock.query).toHaveBeenCalledTimes(1); // seulement la vérification admin
   });
@@ -70,11 +70,12 @@ describe("listes paginées", () => {
     expect(dbMock.query.mock.calls[1][1][0]).toBe("baguette");
   });
 
-  it("users : jamais de password_hash", async () => {
+  it("users : pseudonymisés, ni mot de passe ni email ni nom", async () => {
     asAdmin();
     dbMock.query.mockResolvedValueOnce(result([])).mockResolvedValueOnce(result([{ count: 0 }]));
     await users.GET(request("/x"));
     expect(dbMock.query.mock.calls[1][0]).not.toContain("password_hash");
+    expect(dbMock.query.mock.calls[1][0]).not.toMatch(/email|first_name|last_name/);
     expect(dbMock.query.mock.calls[1][0]).toContain("NULLS LAST");
   });
 });
@@ -146,38 +147,75 @@ describe("PATCH /api/bo/products/[id]", () => {
 });
 
 describe("/api/bo/users/[id]", () => {
-  it("GET renvoie le client, ou 404", async () => {
+  it("GET renvoie le villageois avec ses achats, ou 404", async () => {
     asAdmin();
-    dbMock.query.mockResolvedValueOnce(result([{ id: "V-0001" }]));
-    expect((await user.GET(request("/x"), params("V-0001"))).status).toBe(200);
+    dbMock.query
+      .mockResolvedValueOnce(result([{ id: "V-0001" }]))
+      .mockResolvedValueOnce(result([{ order_id: "O-1", items: 3, total: 300 }]))
+      .mockResolvedValueOnce(result([]))
+      .mockResolvedValueOnce(result([{ id: 1, type: "reco_shown" }]));
+    const res = await user.GET(request("/x"), params("V-0001"));
+    expect(await res.json()).toEqual({
+      id: "V-0001",
+      purchases: [{ order_id: "O-1", items: 3, total: 300 }],
+      consents: null,
+      events: [{ id: 1, type: "reco_shown" }],
+    });
+    expect(dbMock.query.mock.calls[2][1]).toEqual(["V-0001"]);
     asAdmin();
     dbMock.query.mockResolvedValueOnce(result([]));
     expect((await user.GET(request("/x"), params("V-9999"))).status).toBe(404);
   });
 
-  it("400 si is_admin n'est pas un booléen", async () => {
+  it("400 si le rôle n'existe pas", async () => {
     asAdmin();
-    expect((await user.PATCH(patch({ is_admin: "oui" }), params("V-0001"))).status).toBe(400);
+    expect((await user.PATCH(patch({ role: "chef" }), params("V-0001"))).status).toBe(400);
   });
 
   it("interdit de se retirer ses propres droits", async () => {
     asAdmin("admin-1");
-    const res = await user.PATCH(patch({ is_admin: false }), params("admin-1"));
+    const res = await user.PATCH(patch({ role: "villageois" }), params("admin-1"));
     expect(res.status).toBe(400);
     expect(dbMock.query).toHaveBeenCalledTimes(1); // aucune modification en base
   });
 
   it("donne les droits admin à un autre compte", async () => {
     asAdmin("admin-1");
-    dbMock.query.mockResolvedValueOnce(result([{ id: "V-0001", is_admin: true }]));
-    expect((await user.PATCH(patch({ is_admin: true }), params("V-0001"))).status).toBe(200);
-    expect(dbMock.query.mock.calls[1][1]).toEqual(["V-0001", true]);
+    dbMock.query.mockResolvedValueOnce(result([{ id: "V-0001", role: "admin" }]));
+    expect((await user.PATCH(patch({ role: "admin" }), params("V-0001"))).status).toBe(200);
+    expect(dbMock.query.mock.calls[1][1]).toEqual(["V-0001", "admin"]);
   });
 
   it("404 pour un compte inconnu", async () => {
     asAdmin("admin-1");
     dbMock.query.mockResolvedValueOnce(result([]));
-    expect((await user.PATCH(patch({ is_admin: true }), params("V-9999"))).status).toBe(404);
+    expect((await user.PATCH(patch({ role: "admin" }), params("V-9999"))).status).toBe(404);
+  });
+});
+
+describe("rôle analyste", () => {
+  const asAnalyst = () => {
+    sessionMock.getSession.mockResolvedValue({ userId: "analyste-1" });
+    dbMock.query.mockResolvedValueOnce(result([{ role: "analyste" }]));
+  };
+
+  it("voit les statistiques, les commandes et les produits", async () => {
+    for (const call of [() => orders.GET(request("/x")), () => products.GET(request("/x"))]) {
+      asAnalyst();
+      dbMock.query.mockResolvedValueOnce(result([])).mockResolvedValueOnce(result([{ count: 0 }]));
+      expect((await call()).status).toBe(200);
+    }
+  });
+
+  it("ne voit pas les données des villageois et ne modifie rien", async () => {
+    for (const call of [
+      () => users.GET(request("/x")),
+      () => user.GET(request("/x"), params("V-0001")),
+      () => product.PATCH(patch({ stock: 1 }), params("FS-0001")),
+    ]) {
+      asAnalyst();
+      expect((await call()).status).toBe(403);
+    }
   });
 });
 
@@ -189,13 +227,15 @@ describe("GET /api/bo/stats", () => {
       .mockResolvedValueOnce(result([{ customers: 3 }]))
       .mockResolvedValueOnce(result([{ month: "2026-01", orders: 10, revenue: 500 }]))
       .mockResolvedValueOnce(result([{ id: "FS-0001", name: "Pain", sold: 7 }]))
-      .mockResolvedValueOnce(result([{ id: "FS-0002", name: "Lait", category: "Food", stock: 0 }]));
+      .mockResolvedValueOnce(result([{ id: "FS-0002", name: "Lait", category: "Food", stock: 0 }]))
+      .mockResolvedValueOnce(result([{ id: "FS-0003", name: "Sel", sold: 0 }]));
     expect(await (await stats.GET()).json()).toEqual({
       orders: 10,
       revenue: 500,
       customers: 3,
       byMonth: [{ month: "2026-01", orders: 10, revenue: 500 }],
       topProducts: [{ id: "FS-0001", name: "Pain", sold: 7 }],
+      worstProducts: [{ id: "FS-0003", name: "Sel", sold: 0 }],
       lowStock: [{ id: "FS-0002", name: "Lait", category: "Food", stock: 0 }],
       lowStockThreshold: 10,
     });
