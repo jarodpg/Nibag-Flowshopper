@@ -23,7 +23,7 @@ export default function Hero({ firstCategory, onAllProducts, onCategory }: Props
           Voir tous les produits
         </button>
         {firstCategory && (
-          <button onClick={() => onCategory(firstCategory)} className="rounded-full border-[1.5px] border-white font-semibold px-6 min-h-12">
+          <button onClick={() => onCategory(firstCategory)} aria-label={`Voir le rayon ${firstCategory}`} className="rounded-full border-[1.5px] border-white font-semibold px-6 min-h-12">
             {firstCategory}
           </button>
         )}

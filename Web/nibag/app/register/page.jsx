@@ -91,7 +91,7 @@ export default function RegisterPage() {
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="Gérôme"
                   type="text"
-                  className="w-full px-4 py-3.5 rounded-xl border border-gray-300 text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E]"
+                  className="w-full px-4 py-3.5 rounded-xl border border-[#5B655F] text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-2 focus:ring-[#0F3D2E]"
                 />
               </div>
               <div>
@@ -104,7 +104,7 @@ export default function RegisterPage() {
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="Hannier"
                   type="text"
-                  className="w-full px-4 py-3.5 rounded-xl border border-gray-300 text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E]"
+                  className="w-full px-4 py-3.5 rounded-xl border border-[#5B655F] text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-2 focus:ring-[#0F3D2E]"
                 />
               </div>
             </div>
@@ -121,7 +121,7 @@ export default function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="vous@exemple.fr"
-                className="w-full px-4 py-3.5 rounded-xl border border-gray-300 text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E]"
+                className="w-full px-4 py-3.5 rounded-xl border border-[#5B655F] text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-2 focus:ring-[#0F3D2E]"
               />
             </div>
 
@@ -138,7 +138,7 @@ export default function RegisterPage() {
                   minLength={8}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3.5 pr-28 rounded-xl border border-gray-300 text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E]"
+                  className="w-full px-4 py-3.5 pr-28 rounded-xl border border-[#5B655F] text-black focus:outline-none focus:border-[#0F3D2E] focus:ring-2 focus:ring-[#0F3D2E]"
                 />
                 <button
                   type="button"

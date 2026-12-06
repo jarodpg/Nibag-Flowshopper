@@ -35,6 +35,22 @@ test.describe("Catalogue", () => {
     await expect(page).toHaveURL(/\/produit\/FS-0081/);
   });
 
+  test("panier : ajout annoncé, boutons nommés par produit", async ({ page, isMobile }) => {
+    await page.goto("/login");
+    await page.getByLabel(/identifiant villageois/).fill(isMobile ? "V-0001" : "V-0002");
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    await expect(page).toHaveURL("/");
+    await page.goto("/produit/FS-0001");
+    await page.getByRole("button", { name: "Ajouter au panier" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Ajouté au panier" })).toBeVisible();
+
+    await page.goto("/panier");
+    await expect(page.getByRole("button", { name: "Ajouter un Coral Bay Gourmet Baguette 1 piece" })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole("button", { name: "Supprimer Coral Bay Gourmet Baguette 1 piece du panier" }).click();
+    await expect(page.getByRole("link", { name: "Panier, 0 article(s)" })).toBeVisible();
+  });
+
   test("produit en rupture de stock", async ({ page }) => {
     await page.goto("/produit/FS-0014");
     await expect(page.getByRole("button", { name: "Rupture de stock" })).toBeDisabled();

@@ -20,7 +20,7 @@ export default function OrderShowPage() {
   const { query, result: order } = useShow<Order>({ resource: "orders", id });
 
   return (
-    <Show isLoading={query.isLoading} title={`Commande ${id}`}>
+    <Show goBack={false} isLoading={query.isLoading} title={`Commande ${id}`}>
       {order && (
         <>
           <Descriptions bordered column={2} size="small">

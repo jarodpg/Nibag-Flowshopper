@@ -31,7 +31,7 @@ export default function DataFlowPage() {
     refetchSummary();
   }, [refetchTable, refetchSummary]);
   const live = useLiveRefresh(refresh);
-  const count = (status: keyof typeof STATUS) => summary.data?.flow.find((f) => f.status === status)?.count ?? 0;
+  const count = (status: keyof typeof STATUS) => summary.data?.flow?.find((f) => f.status === status)?.count ?? 0;
   const value = (field: string) => filters.find((f) => "field" in f && f.field === field)?.value;
   const setFilter = (field: string, v: unknown) => setFilters([{ field, operator: "eq", value: v }]);
 
