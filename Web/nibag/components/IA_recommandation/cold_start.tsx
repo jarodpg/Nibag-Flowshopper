@@ -56,7 +56,7 @@ export default function ColdStart({ title = "Bienvenue ! Nos suggestions pour co
           {title}
         </h2>
         <p className="text-sm text-[#5B655F]">
-          Choisies d'après les préférences que vous avez indiquées. Vous pouvez les modifier à tout moment dans votre profil.
+            {"Choisies d'après les préférences que vous avez indiquées. Vous pouvez les modifier à tout moment dans votre profil."}
         </p>
       </div>
 

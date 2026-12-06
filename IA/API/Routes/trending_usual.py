@@ -15,8 +15,8 @@ def recommended_forU(user_id: str, allergens: str = ""):
     reco = ressources["trending_usual"]
     return {
         "user_id": user_id,
-        "usuals":  filtrer_allergenes(reco["usuals"].get(user_id, []), allergens),
-        "popular": filtrer_allergenes(reco["popular"].get(user_id, reco["popular_defaut"]), allergens),
+        "usuals":  filtrer_allergenes(reco["usuals"].get(user_id, []), allergens, k=10),
+        "popular": filtrer_allergenes(reco["popular"].get(user_id, reco["popular_defaut"]), allergens, k=10),
     }
 
 
