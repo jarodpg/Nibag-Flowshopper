@@ -9,8 +9,8 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-    #  - ./db/init.sql.gz:/docker-entrypoint-initdb.d/init.sql.gz:ro
-    #  - ./db/panier.sql:/docker-entrypoint-initdb.d/panier.sql:ro
+      # - ./db/init.sql.gz:/docker-entrypoint-initdb.d/init.sql.gz:ro
+      # - ./db/panier.sql:/docker-entrypoint-initdb.d/panier.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}"]
       interval: 5s
